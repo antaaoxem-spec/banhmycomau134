@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bánh mỳ cô Mẩu - Đăng nhập & Gọi món</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --bg: #fffbeb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .auth-box, .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      border: 1px solid #fde68a;
+      margin-bottom: 14px;
+    }
+
+    .auth-box {
+      margin-top: 28px;
+      padding: 24px 20px;
+    }
+
+    .brand-title {
+      text-align: center;
+      color: var(--primary-dark);
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 18px;
+    }
+
+    .switch-auth {
+      display: flex;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .switch-auth button {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .switch-auth button.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .msg-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .msg-error {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .msg-success {
+      background: var(--green-bg);
+      color: #15803d;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      border: 1px solid #fde68a;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--primary-dark);
+    }
+
+    .topbar small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .btn-logout {
+      background: var(--red-bg);
+      color: var(--red);
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swipe-hint {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 8px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .swipe-zone {
+      touch-action: pan-y;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    /* 4 ô vuông chức năng của Admin */
+    .admin-tile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .admin-tile-btn {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: var(--card);
+      border: 2px solid #fde68a;
+      border-radius: 14px;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .admin-tile-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .admin-tile-btn.active {
+      background: #fffbeb;
+      border-color: var(--primary-dark);
+      box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.18);
+    }
+
+    .admin-tile-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .admin-tile-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .admin-tile-btn.active .admin-tile-text {
+      color: var(--primary-dark);
+    }
+
+    .admin-tile-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .pending-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fffbeb;
+    }
+
+    .pending-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-approve {
+      flex: 1;
+      min-width: 110px;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reject {
+      flex: 1;
+      min-width: 110px;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .day-cell {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 2px;
+      min-height: 68px;
+      min-width: 0;
+      overflow: hidden;
+      text-align: center;
+      cursor: pointer;
+      background: #fff;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .day-cell:hover:not(.empty) {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .day-cell.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .day-cell.today {
+      border: 2px solid var(--primary);
+    }
+
+    .day-cell.selected {
+      box-shadow: 0 0 0 2px var(--primary-dark);
+      background: #fffbeb;
+    }
+
+    .day-cell.locked-day {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .badge {
+      display: block;
+      width: 100%;
+      font-size: 10px;
+      padding: 2px 2px;
+      border-radius: 4px;
+      font-weight: 700;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .badge-s { background: var(--green-bg); color: #15803d; }
+    .badge-c { background: var(--blue-bg); color: #1d4ed8; }
+    .badge-p { background: #fef3c7; color: #92400e; }
+    .badge-none { background: #f3f4f6; color: #9ca3af; }
+
+    .shift-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .food-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 8px;
+    }
+
+    .food-row:last-child {
+      border-bottom: none;
+    }
+
+    .food-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .food-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .food-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .food-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .food-price {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-qty-step {
+      width: 28px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--text);
+      padding: 0;
+    }
+
+    .btn-qty-step:hover {
+      background: #fef3c7;
+      border-color: #fcd34d;
+    }
+
+    .btn-qty-step:active {
+      transform: scale(0.95);
+    }
+
+    .qty-input {
+      width: 48px;
+      padding: 5px 2px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 8px;
+    }
+
+    .day-summary-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 4px;
+    }
+
+    .day-summary-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-item-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #fde68a;
+      color: var(--text);
+      gap: 8px;
+    }
+
+    .summary-item-line:last-of-type {
+      border-bottom: none;
+    }
+
+    .summary-grand-total {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px solid #f59e0b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .day-attendance-box {
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .day-attendance-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .attendance-shift-group {
+      padding: 7px 0;
+      border-bottom: 1px dashed #f3f4f6;
+    }
+
+    .attendance-shift-group:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .attendance-shift-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .attendance-staff-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .approved-staff-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .approved-staff-chip.morning {
+      background: var(--green-bg);
+      color: #15803d;
+    }
+
+    .approved-staff-chip.afternoon {
+      background: var(--blue-bg);
+      color: #1d4ed8;
+    }
+
+    .attendance-empty-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .admin-income-hero {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .admin-income-main {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 4px 0;
+    }
+
+    .admin-income-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .info-note {
+      font-size: 13px;
+      color: var(--muted);
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+
+    .lock-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .btn-lock {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: #fca5a5;
+    }
+
+    .btn-unlock {
+      background: var(--green-bg);
+      color: #15803d;
+      border-color: #86efac;
+    }
+
+    .btn-delete-user {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: #fca5a5;
+    }
+
+    .staff-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .staff-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .staff-shift-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .staff-income-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .income-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .income-controls input {
+      width: auto;
+      flex: 1;
+      min-width: 130px;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+
+    .menu-admin-form {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .menu-admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .menu-admin-grid input {
+      padding: 9px 10px;
+      font-size: 14px;
+    }
+
+    .menu-admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-admin-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    /* Nút ẩn cạnh trái & ngăn kéo gọi món */
+    .left-hidden-tab {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%) translateX(-6px);
+      z-index: 998;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 0 14px 14px 0;
+      padding: 14px 12px 14px 16px;
+      box-shadow: 4px 6px 18px rgba(180, 83, 9, 0.32);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      opacity: 0.92;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    .left-hidden-tab:hover {
+      transform: translateY(-50%) translateX(0);
+      opacity: 1;
+      box-shadow: 6px 8px 22px rgba(180, 83, 9, 0.42);
+    }
+
+    .left-hidden-tab .tab-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .left-hidden-tab .tab-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.5px;
+      font-size: 12px;
+    }
+
+    .left-hidden-tab .tab-badge {
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .left-order-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(410px, 92vw);
+      background: var(--bg);
+      z-index: 1000;
+      box-shadow: 8px 0 30px rgba(0, 0, 0, 0.18);
+      border-right: 1px solid #fde68a;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-105%);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .left-order-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      background: #fff;
+      padding: 16px;
+      border-bottom: 1px solid #fde68a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drawer-header h3 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--primary-dark);
+    }
+
+    .drawer-header small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .btn-close-drawer {
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-close-drawer:hover {
+      background: var(--red-bg);
+      color: var(--red);
+      transform: rotate(90deg);
+    }
+
+    .drawer-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .btn-open-order-inline {
+      background: #fffbeb;
+      color: var(--primary-dark);
+      border: 1px solid #fcd34d;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-open-order-inline:hover {
+      background: #fef3c7;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
+    <div id="authScreen" class="auth-box">
+      <h1 class="brand-title">Bánh mỳ cô Mẩu</h1>
+      <p class="brand-sub">Đăng nhập hoặc đăng ký tài khoản chờ Admin duyệt</p>
+
+      <div class="switch-auth">
+        <button type="button" id="tabLogin" class="active" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button type="button" id="tabRegister" onclick="switchAuthTab('register')">Đăng ký tài khoản</button>
+      </div>
+
+      <div id="authError" class="msg-box msg-error"></div>
+      <div id="authSuccess" class="msg-box msg-success"></div>
+
+      <!-- Khối Đăng nhập -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label for="loginUser">Tên đăng nhập</label>
+          <input type="text" id="loginUser" placeholder="Tên đăng nhập" />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Mật khẩu</label>
+          <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="submitLogin()">Đăng nhập</button>
+      </div>
+
+      <!-- Khối Đăng ký -->
+      <div id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="regName">Họ và tên</label>
+          <input type="text" id="regName" placeholder="Ví dụ: Nguyễn Văn A" />
+        </div>
+        <div class="form-group">
+          <label for="regUser">Tên đăng nhập mong muốn</label>
+          <input type="text" id="regUser" placeholder="Ví dụ: nhanvien01" />
+        </div>
+        <div class="form-group">
+          <label for="regPass">Mật khẩu</label>
+          <input type="password" id="regPass" placeholder="Tạo mật khẩu..." />
+        </div>
+        <div class="form-group">
+          <label for="regRole">Vai trò xin cấp</label>
+          <select id="regRole">
+            <option value="Nhân viên">Nhân viên</option>
+            <option value="Quản lý ca">Quản lý ca</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="submitRegister()">Gửi yêu cầu về Admin</button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH CHÍNH -->
+    <div id="appScreen" class="hidden">
+      <div class="topbar">
+        <div>
+          <h2>Bánh mỳ cô Mẩu</h2>
+          <small id="currentUserInfo"></small>
+        </div>
+        <button type="button" class="btn-logout" onclick="logout()">Đăng xuất</button>
+      </div>
+
+      <!-- Trang cá nhân nhân viên (có lướt trái/phải đổi tháng) -->
+      <div id="profileCard" class="card swipe-zone" data-swipe-month="true">
+        <div class="card-title">
+          <span>Trang cá nhân</span>
+          <span id="profileApprovalBadge" style="font-size:12px; padding:4px 8px; border-radius:8px; background:#fef3c7; color:#92400e;">Chờ Admin duyệt điểm danh</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Số công (<span class="month-label-inline"></span>)</div>
+            <div class="stat-val" id="myWorkDays">0 công</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="myShiftBreakdown">0 sáng • 0 chiều</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Thu nhập ước tính</div>
+            <div class="stat-val" id="myEstimatedIncome">0đ</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Sáng +75k • Chiều +100k</div>
+          </div>
+        </div>
+        <div class="swipe-hint">← Lướt trái / phải để đổi tháng →</div>
+      </div>
+
+      <!-- Khối Admin: Thu nhập tháng này (lướt trái/phải để đổi tháng) -->
+      <div id="adminIncomeCard" class="card hidden swipe-zone" data-swipe-month="true">
+        <div class="card-title">
+          <span>Thu nhập tháng này</span>
+          <span id="adminIncomeMonthBadge" style="font-size:12px; color:var(--primary-dark); font-weight:700;"></span>
+        </div>
+        <div class="admin-income-hero">
+          <div class="stat-label">Tổng tiền các món bán được trong tháng</div>
+          <div class="admin-income-main" id="adminMonthFoodIncome">0đ</div>
+          <div class="admin-income-sub" id="adminMonthFoodMeta">0 món đã bán trong tháng</div>
+        </div>
+        <div class="swipe-hint">← Lướt trái / phải để đổi tháng →</div>
+      </div>
+
+      <!-- Thanh 4 ô vuông chức năng dành riêng cho Admin -->
+      <div id="adminTilesBar" class="admin-tile-grid hidden">
+        <button type="button" id="tileMenu" class="admin-tile-btn" onclick="toggleAdminSection('menu')" title="Quản lý thực đơn">
+          <span class="admin-tile-icon">🥖</span>
+          <span class="admin-tile-text">Quản lý thực đơn</span>
+        </button>
+        <button type="button" id="tileRegister" class="admin-tile-btn" onclick="toggleAdminSection('register')" title="Yêu cầu đăng ký">
+          <span class="admin-tile-badge" id="tilePendingBadge">0</span>
+          <span class="admin-tile-icon">📩</span>
+          <span class="admin-tile-text">Yêu cầu đăng ký</span>
+        </button>
+        <button type="button" id="tileLock" class="admin-tile-btn" onclick="toggleAdminSection('lock')" title="Khóa / Mở khóa điểm danh">
+          <span class="admin-tile-icon">🔒</span>
+          <span class="admin-tile-text">Khóa / Mở ngày</span>
+        </button>
+        <button type="button" id="tileStaff" class="admin-tile-btn" onclick="toggleAdminSection('staff')" title="Quản lý nhân viên">
+          <span class="admin-tile-icon">👥</span>
+          <span class="admin-tile-text">Quản lý nhân viên</span>
+        </button>
+      </div>
+
+      <!-- Quản lý thực đơn dành riêng cho Admin (ẩn mặc định, mở khi bấm ô vuông) -->
+      <div id="adminMenuCard" class="card hidden">
+        <div class="card-title">
+          <span>Quản lý thực đơn (Chỉ Admin)</span>
+          <span id="menuCountBadge" style="font-size:12px; color:var(--primary-dark);">0 món</span>
+        </div>
+        <div class="menu-admin-form">
+          <div class="menu-admin-grid">
+            <input type="text" id="newFoodName" placeholder="Tên món mới (vd: Bánh mỳ pate)" />
+            <input type="number" id="newFoodPrice" step="1000" min="0" placeholder="Thành tiền (vd: 12000)" />
+          </div>
+          <div style="margin-bottom:8px;">
+            <label for="newFoodImage" style="font-size:12px; color:var(--muted); margin-bottom:4px;">Ảnh món ăn (chọn từ máy):</label>
+            <input type="file" id="newFoodImage" accept="image/*" style="padding:7px; font-size:13px;" />
+          </div>
+          <button type="button" class="btn btn-primary" style="padding:10px; font-size:14px;" onclick="adminAddMenuItem()">+ Thêm món mới vào thực đơn</button>
+        </div>
+        <div id="adminMenuList" class="menu-admin-list"></div>
+      </div>
+
+      <!-- Hộp duyệt đăng ký dành riêng cho Admin (ẩn mặc định, mở khi bấm ô vuông) -->
+      <div id="adminCard" class="card hidden">
+        <div class="card-title">
+          <span>Yêu cầu đăng ký gửi về Admin</span>
+          <span id="pendingCountBadge" style="font-size:13px; color:var(--primary-dark);">0 chờ duyệt</span>
+        </div>
+        <div id="pendingList"></div>
+      </div>
+
+      <!-- Quản lý khóa/mở khóa điểm danh các ngày (ẩn mặc định, mở khi bấm ô vuông) -->
+      <div id="adminLockCard" class="card hidden">
+        <div class="card-title">
+          <span>Khóa / Mở khóa điểm danh các ngày</span>
+          <span id="lockStatusSummary" style="font-size:12px; color:var(--red); font-weight:700;"></span>
+        </div>
+        <div class="lock-bar">
+          <div>Ngày đang chọn: <strong id="lockSelectedDateLabel"></strong></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnToggleDayLock" class="btn-mini btn-lock" onclick="toggleDayLock(selectedKey)">Khóa ngày này</button>
+            <button type="button" class="btn-mini" onclick="lockEntireMonth(true)">Khóa cả tháng</button>
+            <button type="button" class="btn-mini" onclick="lockEntireMonth(false)">Mở cả tháng</button>
+          </div>
+        </div>
+        <div class="info-note">
+          Khi khóa một ngày, nhân viên không thể tự bấm điểm danh hay đổi ca trên ngày đó. Chỉ Admin mới mở khóa hoặc chỉnh sửa được.
+        </div>
+      </div>
+
+      <!-- Quản lý nhân viên dành riêng cho Admin (ẩn mặc định, mở khi bấm ô vuông) -->
+      <div id="adminStaffCard" class="card hidden">
+        <div class="card-title">
+          <span>Quản lý nhân viên (Chỉ Admin)</span>
+          <span style="font-size:12px; color:var(--muted);" id="staffManageDateLabel"></span>
+        </div>
+        <div id="adminStaffList"></div>
+      </div>
+
+      <!-- Bảng công tháng (giữ nguyên cấu trúc + hỗ trợ lướt trái/phải đổi tháng) -->
+      <div id="calendarCard" class="card swipe-zone" data-swipe-month="true">
+        <div class="card-title">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span>Bảng công tháng</span>
+            <button type="button" class="btn-open-order-inline" onclick="openOrderDrawer()">
+              🥖 Gọi món (<span id="inlineSelectedDayBadge"></span>)
+            </button>
+          </div>
+          <input type="month" id="monthPicker" style="width:auto; padding:6px 10px; font-size:14px;" onchange="renderCalendar()" />
+        </div>
+        <div class="weekdays">
+          <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div class="swipe-hint">← Lướt trái / phải để chuyển tháng →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NÚT ẨN GỌI MÓN BÊN TRÁI MÀN HÌNH -->
+  <button type="button" id="orderDrawerToggle" class="left-hidden-tab hidden" onclick="toggleOrderDrawer()" title="Mở bảng gọi món theo ngày">
+    <span class="tab-icon">🥖</span>
+    <span class="tab-label">Gọi món</span>
+    <span class="tab-badge" id="drawerOrderCount">0</span>
+  </button>
+
+  <!-- LỚP PHỦ NỀN MỜ -->
+  <div id="orderDrawerBackdrop" class="drawer-backdrop" onclick="closeOrderDrawer()"></div>
+
+  <!-- NGĂN KÉO TRƯỢT BÊN TRÁI (GỌI MÓN GỘP CẢ NGÀY) -->
+  <aside id="orderDrawer" class="left-order-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3 id="dayDetailTitle">Gọi món ngày</h3>
+        <small>Bấm + / - hoặc nhập số lượng bán trong ngày</small>
+      </div>
+      <button type="button" class="btn-close-drawer" onclick="closeOrderDrawer()" title="Đóng">✕</button>
+    </div>
+    <div class="drawer-body" id="dayDetailBody"></div>
+  </aside>
+
+  <script>
+    const DEFAULT_MENU = [
+      { id: "mon_1", name: "Xiên Thịt Nướng", price: 8000, image: "" },
+      { id: "mon_2", name: "Bánh mỳ 2 xiên", price: 20000, image: "" },
+      { id: "mon_3", name: "Bánh mỳ 1 xiên", price: 15000, image: "" },
+      { id: "mon_4", name: "Bánh mỳ bơ ruốc", price: 10000, image: "" },
+      { id: "mon_5", name: "Bánh mỳ bơ", price: 6000, image: "" },
+      { id: "mon_6", name: "Bánh mỳ trứng", price: 10000, image: "" }
+    ];
+
+    function loadMenuItems() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("banhmy_menu_v2") || "null");
+        if (!Array.isArray(parsed) || !parsed.length) {
+          return JSON.parse(JSON.stringify(DEFAULT_MENU));
+        }
+        return parsed.map((m, idx) => ({
+          id: m.id || `mon_${idx}_${Date.now()}`,
+          name: String(m.name || "").trim(),
+          price: Number(m.price) || 0,
+          image: m.image || ""
+        }));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_MENU));
+      }
+    }
+
+    let menuItems = loadMenuItems();
+    localStorage.setItem("banhmy_menu_v2", JSON.stringify(menuItems));
+
+    function saveMenuItems() {
+      localStorage.setItem("banhmy_menu_v2", JSON.stringify(menuItems));
+    }
+
+    const LUONG_SANG = 75000;
+    const LUONG_CHIEU = 100000;
+
+    const DEFAULT_USERS = [
+      {
+        name: "Quản trị viên",
+        username: "admin",
+        password: "admin123",
+        role: "admin",
+        status: "approved",
+        adminBonusIncome: 0
+      },
+      {
+        name: "Cô Mẩu",
+        username: "comau",
+        password: "123456",
+        role: "staff",
+        roleLabel: "Nhân viên",
+        status: "approved",
+        adminBonusIncome: 0
+      }
+    ];
+
+    function loadUsers() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("banhmy_users") || "null");
+        if (!Array.isArray(parsed) || !parsed.length) {
+          return JSON.parse(JSON.stringify(DEFAULT_USERS));
+        }
+        return parsed.map(u => ({
+          ...u,
+          adminBonusIncome: Number(u.adminBonusIncome) || 0
+        }));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_USERS));
+      }
+    }
+
+    function loadAttendance() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("banhmy_attendance") || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function loadLockedDays() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("banhmy_locked_days") || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    let users = loadUsers();
+    localStorage.setItem("banhmy_users", JSON.stringify(users));
+
+    let attendance = loadAttendance();
+    let lockedDays = loadLockedDays();
+    let currentUser = null;
+    let activeAdminSection = null; // "menu" | "register" | "lock" | "staff" | null
+
+    const today = new Date();
+    const todayKey = formatKey(today);
+    let selectedKey = todayKey;
+
+    function formatKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatDisplay(key) {
+      const [y, m, d] = key.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatShortDisplay(key) {
+      const [, m, d] = key.split("-");
+      return `${d}/${m}`;
+    }
+
+    function formatMonthLabel(ymStr) {
+      if (!ymStr || !ymStr.includes("-")) return "";
+      const [y, m] = ymStr.split("-");
+      return `${m}/${y}`;
+    }
+
+    function formatMoney(num) {
+      return (Number(num) || 0).toLocaleString("vi-VN") + "đ";
+    }
+
+    function saveUsers() {
+      localStorage.setItem("banhmy_users", JSON.stringify(users));
+    }
+
+    function saveAttendance() {
+      localStorage.setItem("banhmy_attendance", JSON.stringify(attendance));
+    }
+
+    function saveLockedDays() {
+      localStorage.setItem("banhmy_locked_days", JSON.stringify(lockedDays));
+    }
+
+    function isAdmin() {
+      return Boolean(currentUser && currentUser.role === "admin");
+    }
+
+    function isDayLocked(key) {
+      return Boolean(lockedDays[key]);
+    }
+
+    /* Chuyển tháng bằng cách lướt trái/phải */
+    function shiftMonthBy(deltaMonths) {
+      const picker = document.getElementById("monthPicker");
+      if (!picker) return;
+      const baseVal = picker.value || todayKey.slice(0, 7);
+      const [y, m] = baseVal.split("-").map(Number);
+      const targetDate = new Date(y, (m - 1) + deltaMonths, 1);
+      const nextYm = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, "0")}`;
+      picker.value = nextYm;
+      renderCalendar();
+    }
+
+    function initMonthSwipeGestures() {
+      const zones = document.querySelectorAll('[data-swipe-month="true"]');
+      zones.forEach(zone => {
+        if (zone.dataset.swipeBound === "1") return;
+        zone.dataset.swipeBound = "1";
+
+        let startX = 0;
+        let startY = 0;
+        let trackingTouch = false;
+        let mouseDownX = 0;
+        let mouseDownY = 0;
+        let trackingMouse = false;
+
+        zone.addEventListener("touchstart", (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          trackingTouch = true;
+        }, { passive: true });
+
+        zone.addEventListener("touchend", (e) => {
+          if (!trackingTouch) return;
+          trackingTouch = false;
+          const touch = e.changedTouches && e.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - startX;
+          const dy = touch.clientY - startY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+            // Lướt sang trái (dx < 0) -> tháng sau (+1); lướt sang phải (dx > 0) -> tháng trước (-1)
+            shiftMonthBy(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+
+        zone.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+          if (["input", "button", "select", "label"].includes(tag)) return;
+          mouseDownX = e.clientX;
+          mouseDownY = e.clientY;
+          trackingMouse = true;
+        });
+
+        zone.addEventListener("mouseup", (e) => {
+          if (!trackingMouse) return;
+          trackingMouse = false;
+          const dx = e.clientX - mouseDownX;
+          const dy = e.clientY - mouseDownY;
+          if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            shiftMonthBy(dx < 0 ? 1 : -1);
+          }
+        });
+
+        zone.addEventListener("mouseleave", () => {
+          trackingMouse = false;
+        });
+      });
+    }
+
+    function toggleAdminSection(sectionName) {
+      if (!isAdmin()) return;
+      activeAdminSection = (activeAdminSection === sectionName) ? null : sectionName;
+      syncAdminSectionsVisibility();
+    }
+
+    function syncAdminSectionsVisibility() {
+      const map = [
+        { key: "menu", cardId: "adminMenuCard", tileId: "tileMenu", renderFn: renderAdminMenuPanel },
+        { key: "register", cardId: "adminCard", tileId: "tileRegister", renderFn: renderPendingUsers },
+        { key: "lock", cardId: "adminLockCard", tileId: "tileLock", renderFn: renderAdminLockPanel },
+        { key: "staff", cardId: "adminStaffCard", tileId: "tileStaff", renderFn: renderAdminStaffPanel }
+      ];
+
+      map.forEach(item => {
+        const card = document.getElementById(item.cardId);
+        const tile = document.getElementById(item.tileId);
+        const isOpen = isAdmin() && activeAdminSection === item.key;
+        if (card) card.classList.toggle("hidden", !isOpen);
+        if (tile) tile.classList.toggle("active", isOpen);
+        if (isOpen && typeof item.renderFn === "function") {
+          item.renderFn();
+        }
+      });
+    }
+
+    function openOrderDrawer() {
+      renderDayDetail(selectedKey);
+      document.getElementById("orderDrawer").classList.add("open");
+      document.getElementById("orderDrawer").setAttribute("aria-hidden", "false");
+      document.getElementById("orderDrawerBackdrop").classList.add("open");
+    }
+
+    function closeOrderDrawer() {
+      document.getElementById("orderDrawer").classList.remove("open");
+      document.getElementById("orderDrawer").setAttribute("aria-hidden", "true");
+      document.getElementById("orderDrawerBackdrop").classList.remove("open");
+    }
+
+    function toggleOrderDrawer() {
+      const drawer = document.getElementById("orderDrawer");
+      if (drawer.classList.contains("open")) {
+        closeOrderDrawer();
+      } else {
+        openOrderDrawer();
+      }
+    }
+
+    function getItemDayQty(key, itemName) {
+      const rawDay = attendance[key] || {};
+      if (rawDay.mon_ngay && rawDay.mon_ngay[itemName] !== undefined) {
+        const entry = rawDay.mon_ngay[itemName];
+        if (typeof entry === "number") return Math.max(0, Number(entry) || 0);
+        if (entry && typeof entry === "object") {
+          return Math.max(0, Number(entry.qty) || 0);
+        }
+      }
+      let sum = 0;
+      ["mon_sang", "mon_chieu"].forEach(field => {
+        const map = rawDay[field] || {};
+        const entry = map[itemName];
+        if (entry && entry.checked) {
+          sum += Math.max(0, Number(entry.qty) || 0);
+        }
+      });
+      return sum;
+    }
+
+    function getApprovedStaffInDay(key) {
+      users = loadUsers();
+      const rec = attendance[key] || {};
+      const staffShifts = rec.staffShifts || {};
+      const sangList = [];
+      const chieuList = [];
+
+      Object.keys(staffShifts).forEach(uname => {
+        const st = staffShifts[uname];
+        if (!st || typeof st !== "object") return;
+        const displayName = getDisplayNameByUsername(uname);
+        if (st.sang === "approved") sangList.push(displayName);
+        if (st.chieu === "approved") chieuList.push(displayName);
+      });
+
+      return { sangList, chieuList };
+    }
+
+    function calculateDayFoodSummary(key) {
+      let totalQty = 0;
+      let totalAmount = 0;
+      const lines = [];
+
+      menuItems.forEach(item => {
+        const qty = getItemDayQty(key, item.name);
+        if (qty > 0) {
+          const lineAmount = qty * (Number(item.price) || 0);
+          totalQty += qty;
+          totalAmount += lineAmount;
+          lines.push({
+            name: item.name,
+            price: Number(item.price) || 0,
+            qty,
+            lineAmount
+          });
+        }
+      });
+
+      return { totalQty, totalAmount, lines };
+    }
+
+    function calculateMonthFoodIncome(yearMonthStr) {
+      const prefix = yearMonthStr || (document.getElementById("monthPicker").value || todayKey.slice(0, 7));
+      let totalQty = 0;
+      let totalAmount = 0;
+
+      Object.keys(attendance).forEach(dateKey => {
+        if (dateKey.startsWith(prefix + "-")) {
+          const daySum = calculateDayFoodSummary(dateKey);
+          totalQty += daySum.totalQty;
+          totalAmount += daySum.totalAmount;
+        }
+      });
+
+      return { totalQty, totalAmount };
+    }
+
+    function updateOrderTabBadge(key) {
+      const summary = calculateDayFoodSummary(key);
+      const countEl = document.getElementById("drawerOrderCount");
+      if (countEl) countEl.textContent = summary.totalQty;
+
+      const inlineBadge = document.getElementById("inlineSelectedDayBadge");
+      if (inlineBadge) inlineBadge.textContent = formatShortDisplay(key);
+    }
+
+    function renderDayAttendanceOnly(key) {
+      const attBox = document.getElementById("dayAttendanceContainer");
+      if (!attBox) return;
+
+      const { sangList, chieuList } = getApprovedStaffInDay(key);
+      const totalApprovedCount = sangList.length + chieuList.length;
+
+      const sangHtml = sangList.length
+        ? sangList.map(name => `<span class="approved-staff-chip morning">${name} ✓</span>`).join("")
+        : `<span class="attendance-empty-text">Chưa có nhân viên được Admin duyệt</span>`;
+
+      const chieuHtml = chieuList.length
+        ? chieuList.map(name => `<span class="approved-staff-chip afternoon">${name} ✓</span>`).join("")
+        : `<span class="attendance-empty-text">Chưa có nhân viên được Admin duyệt</span>`;
+
+      attBox.innerHTML = `
+        <div class="day-attendance-title">
+          <span>Điểm danh ngày ${formatShortDisplay(key)}</span>
+          <span style="font-size:12px; color:var(--green);">${totalApprovedCount} lượt đã duyệt</span>
+        </div>
+        <div class="attendance-shift-group">
+          <div class="attendance-shift-label">☀️ Ca sáng</div>
+          <div class="attendance-staff-chips">${sangHtml}</div>
+        </div>
+        <div class="attendance-shift-group">
+          <div class="attendance-shift-label">🌤️ Ca chiều</div>
+          <div class="attendance-staff-chips">${chieuHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderDaySummaryOnly(key) {
+      const summaryBox = document.getElementById("daySummaryContainer");
+      if (!summaryBox) return;
+      const summary = calculateDayFoodSummary(key);
+
+      const summaryLinesHtml = summary.lines.length
+        ? summary.lines.map(line => `
+            <div class="summary-item-line">
+              <span><b>${line.qty}x</b> ${line.name}</span>
+              <span><b>${formatMoney(line.lineAmount)}</b></span>
+            </div>
+          `).join("")
+        : `<div style="font-size:13px; color:var(--muted);">Chưa chọn món nào trong ngày.</div>`;
+
+      summaryBox.innerHTML = `
+        <div class="day-summary-title">
+          <span>Tổng kết ngày ${formatShortDisplay(key)}</span>
+          <span>${summary.totalQty} món</span>
+        </div>
+        ${summaryLinesHtml}
+        <div class="summary-grand-total">
+          <span>Tổng tiền</span>
+          <span>${formatMoney(summary.totalAmount)}</span>
+        </div>
+      `;
+
+      renderDayAttendanceOnly(key);
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById("authError").style.display = "none";
+      document.getElementById("authSuccess").style.display = "none";
+      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+    }
+
+    function submitLogin() {
+      users = loadUsers();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      const err = document.getElementById("authError");
+
+      const found = users.find(item => item.username === u && item.password === p);
+      if (!found) {
+        err.textContent = "Sai tên đăng nhập hoặc mật khẩu.";
+        err.style.display = "block";
+        return;
+      }
+
+      if (found.status !== "approved") {
+        err.textContent = "Tài khoản này đang chờ Admin phê duyệt.";
+        err.style.display = "block";
+        return;
+      }
+
+      err.style.display = "none";
+      currentUser = found;
+      localStorage.setItem("banhmy_session", found.username);
+      openApp();
+    }
+
+    function submitRegister() {
+      users = loadUsers();
+      const name = document.getElementById("regName").value.trim();
+      const username = document.getElementById("regUser").value.trim();
+      const password = document.getElementById("regPass").value.trim();
+      const roleLabel = document.getElementById("regRole").value;
+
+      const err = document.getElementById("authError");
+      const ok = document.getElementById("authSuccess");
+      err.style.display = "none";
+      ok.style.display = "none";
+
+      if (!name || !username || !password) {
+        err.textContent = "Vui lòng nhập đầy đủ Họ tên, Tên đăng nhập và Mật khẩu.";
+        err.style.display = "block";
+        return;
+      }
+
+      if (users.some(item => item.username === username)) {
+        err.textContent = "Tên đăng nhập này đã tồn tại hoặc đang chờ duyệt.";
+        err.style.display = "block";
+        return;
+      }
+
+      users.push({
+        name,
+        username,
+        password,
+        role: "staff",
+        roleLabel,
+        status: "pending",
+        adminBonusIncome: 0,
+        createdAt: new Date().toLocaleString("vi-VN")
+      });
+      saveUsers();
+
+      document.getElementById("regName").value = "";
+      document.getElementById("regUser").value = "";
+      document.getElementById("regPass").value = "";
+      ok.textContent = "Đã gửi yêu cầu đăng ký về tài khoản Admin! Vui lòng chờ Admin duyệt trước khi đăng nhập.";
+      ok.style.display = "block";
+      updatePendingBadgeOnly();
+    }
+
+    function logout() {
+      currentUser = null;
+      activeAdminSection = null;
+      localStorage.removeItem("banhmy_session");
+      closeOrderDrawer();
+      document.getElementById("orderDrawerToggle").classList.add("hidden");
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      switchAuthTab("login");
+    }
+
+    function openApp() {
+      users = loadUsers();
+      menuItems = loadMenuItems();
+      if (currentUser) {
+        const refreshed = users.find(u => u.username === currentUser.username);
+        if (!refreshed) {
+          logout();
+          return;
+        }
+        currentUser = refreshed;
+      }
+
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("orderDrawerToggle").classList.remove("hidden");
+
+      const roleText = isAdmin() ? "Admin" : (currentUser.roleLabel || "Nhân viên");
+      document.getElementById("currentUserInfo").textContent = `Xin chào ${currentUser.name} (${roleText})`;
+      if (!document.getElementById("monthPicker").value) {
+        document.getElementById("monthPicker").value = todayKey.slice(0, 7);
+      }
+
+      const profileCard = document.getElementById("profileCard");
+      const adminIncomeCard = document.getElementById("adminIncomeCard");
+      const adminTilesBar = document.getElementById("adminTilesBar");
+
+      if (isAdmin()) {
+        profileCard.classList.add("hidden");
+        adminIncomeCard.classList.remove("hidden");
+        adminTilesBar.classList.remove("hidden");
+        updatePendingBadgeOnly();
+        syncAdminSectionsVisibility();
+      } else {
+        profileCard.classList.remove("hidden");
+        adminIncomeCard.classList.add("hidden");
+        adminTilesBar.classList.add("hidden");
+        activeAdminSection = null;
+        syncAdminSectionsVisibility();
+      }
+
+      initMonthSwipeGestures();
+      renderProfileCard();
+      renderAdminMonthIncome();
+      renderCalendar();
+      renderDayDetail(selectedKey);
+    }
+
+    function updatePendingBadgeOnly() {
+      users = loadUsers();
+      const pendingCount = users.filter(u => u.status === "pending").length;
+      const tileBadge = document.getElementById("tilePendingBadge");
+      if (tileBadge) {
+        tileBadge.textContent = String(pendingCount);
+        tileBadge.classList.toggle("hidden", pendingCount === 0);
+      }
+      const countBadge = document.getElementById("pendingCountBadge");
+      if (countBadge) {
+        countBadge.textContent = `${pendingCount} chờ duyệt`;
+      }
+    }
+
+    function renderAdminMonthIncome() {
+      if (!isAdmin()) return;
+      menuItems = loadMenuItems();
+      const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
+      const { totalQty, totalAmount } = calculateMonthFoodIncome(ym);
+
+      const monthBadge = document.getElementById("adminIncomeMonthBadge");
+      if (monthBadge) monthBadge.textContent = `Tháng ${formatMonthLabel(ym)}`;
+
+      const amountEl = document.getElementById("adminMonthFoodIncome");
+      if (amountEl) amountEl.textContent = formatMoney(totalAmount);
+
+      const metaEl = document.getElementById("adminMonthFoodMeta");
+      if (metaEl) metaEl.textContent = `${totalQty} món đã bán trong tháng ${formatMonthLabel(ym)}`;
+    }
+
+    function renderAdminMenuPanel() {
+      if (!isAdmin()) return;
+      menuItems = loadMenuItems();
+      document.getElementById("menuCountBadge").textContent = `${menuItems.length} món`;
+      const listEl = document.getElementById("adminMenuList");
+
+      if (!menuItems.length) {
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:13px;">Chưa có món nào trong thực đơn.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = menuItems.map(item => `
+        <div class="menu-admin-item">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            ${item.image
+              ? `<img src="${item.image}" alt="${item.name}" class="food-thumb" />`
+              : `<div class="food-thumb">🥖</div>`
+            }
+            <div class="food-info">
+              <span class="food-name">${item.name}</span>
+              <span class="food-price">${formatMoney(item.price)}</span>
+            </div>
+          </div>
+          <button type="button" class="btn-mini btn-delete-user" onclick="adminDeleteMenuItem('${item.id}')">Xóa món</button>
+        </div>
+      `).join("");
+    }
+
+    function adminAddMenuItem() {
+      if (!isAdmin()) return;
+      const nameInput = document.getElementById("newFoodName");
+      const priceInput = document.getElementById("newFoodPrice");
+      const imageInput = document.getElementById("newFoodImage");
+
+      const name = nameInput.value.trim();
+      const price = Number(priceInput.value);
+
+      if (!name) {
+        alert("Vui lòng nhập tên món mới.");
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        alert("Vui lòng nhập thành tiền hợp lệ.");
+        return;
+      }
+
+      const finalizeAdd = (imgBase64) => {
+        menuItems = loadMenuItems();
+        menuItems.push({
+          id: "mon_" + Date.now(),
+          name,
+          price,
+          image: imgBase64 || ""
+        });
+        saveMenuItems();
+
+        nameInput.value = "";
+        priceInput.value = "";
+        imageInput.value = "";
+
+        renderAdminMenuPanel();
+        renderAdminMonthIncome();
+        renderDayDetail(selectedKey);
+      };
+
+      const file = imageInput.files && imageInput.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement("canvas");
+            const maxSize = 240;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxSize) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else if (h >= w && h > maxSize) {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            finalizeAdd(canvas.toDataURL("image/jpeg", 0.8));
+          };
+          img.onerror = function () {
+            finalizeAdd(e.target.result);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        finalizeAdd("");
+      }
+    }
+
+    function adminDeleteMenuItem(id) {
+      if (!isAdmin()) return;
+      menuItems = loadMenuItems();
+      const target = menuItems.find(m => m.id === id);
+      if (!target) return;
+      if (!confirm(`Xóa món "${target.name}" khỏi danh sách?`)) return;
+
+      menuItems = menuItems.filter(m => m.id !== id);
+      saveMenuItems();
+      renderAdminMenuPanel();
+      renderAdminMonthIncome();
+      renderDayDetail(selectedKey);
+    }
+
+    function ensureDay(key) {
+      if (!attendance[key] || typeof attendance[key] !== "object") {
+        attendance[key] = {
+          sang: false,
+          chieu: false,
+          mon_ngay: {},
+          mon_sang: {},
+          mon_chieu: {},
+          staffShifts: {}
+        };
+      }
+      if (!attendance[key].mon_ngay || typeof attendance[key].mon_ngay !== "object") {
+        attendance[key].mon_ngay = {};
+      }
+      if (!attendance[key].staffShifts || typeof attendance[key].staffShifts !== "object") {
+        attendance[key].staffShifts = {};
+      }
+    }
+
+    function getUserDayShiftStates(username, key) {
+      const rec = attendance[key] || {};
+      const entry = (rec.staffShifts && rec.staffShifts[username]) || null;
+      if (entry && typeof entry === "object") {
+        return {
+          sang: entry.sang || "none",
+          chieu: entry.chieu || "none"
+        };
+      }
+      return { sang: "none", chieu: "none" };
+    }
+
+    function setUserDayShiftState(username, key, caKey, stateVal) {
+      ensureDay(key);
+      const cur = getUserDayShiftStates(username, key);
+      const next = {
+        sang: caKey === "sang" ? stateVal : cur.sang,
+        chieu: caKey === "chieu" ? stateVal : cur.chieu
+      };
+      attendance[key].staffShifts[username] = next;
+
+      if (username === "comau") {
+        attendance[key].sang = next.sang === "approved";
+        attendance[key].chieu = next.chieu === "approved";
+      }
+    }
+
+    function getDisplayNameByUsername(username) {
+      const found = users.find(u => u.username === username);
+      return found ? found.name : username;
+    }
+
+    function getCalendarShiftBadge(key, caKey, fallbackLabel, approvedClass) {
+      const rec = attendance[key] || {};
+      const staffShifts = rec.staffShifts || {};
+      const entries = [];
+
+      Object.keys(staffShifts).forEach(uname => {
+        const st = staffShifts[uname];
+        if (!st || !st[caKey] || st[caKey] === "none") return;
+        entries.push({
+          name: getDisplayNameByUsername(uname),
+          status: st[caKey]
+        });
+      });
+
+      if (entries.length === 0) {
+        return `<span class="badge badge-none">${fallbackLabel}</span>`;
+      }
+
+      const fullTooltip = entries
+        .map(e => `${e.name} (${e.status === "approved" ? "đã duyệt" : "chờ duyệt"})`)
+        .join(", ");
+
+      const hasApproved = entries.some(e => e.status === "approved");
+      const cls = hasApproved ? approvedClass : "badge-p";
+
+      if (entries.length === 1) {
+        const one = entries[0];
+        const shortText = one.status === "approved" ? `${one.name} ✓` : `${one.name}?`;
+        return `<span class="badge ${cls}" title="${fullTooltip}">${shortText}</span>`;
+      }
+
+      const plusCount = entries.length - 1;
+      const firstText = entries[0].status === "approved" ? `${entries[0].name} ✓` : `${entries[0].name}?`;
+      return `<span class="badge ${cls}" title="${fullTooltip}">${firstText} +${plusCount}</span>`;
+    }
+
+    function calculateUserMonthStats(username, yearMonthStr, userObj) {
+      const prefix = yearMonthStr || (document.getElementById("monthPicker").value || todayKey.slice(0, 7));
+      let approvedMorning = 0;
+      let approvedAfternoon = 0;
+      let pendingMorning = 0;
+      let pendingAfternoon = 0;
+
+      Object.keys(attendance).forEach(dateKey => {
+        if (dateKey.startsWith(prefix + "-")) {
+          const st = getUserDayShiftStates(username, dateKey);
+          if (st.sang === "approved") approvedMorning++;
+          else if (st.sang === "pending") pendingMorning++;
+
+          if (st.chieu === "approved") approvedAfternoon++;
+          else if (st.chieu === "pending") pendingAfternoon++;
+        }
+      });
+
+      const workDays = approvedMorning * 0.5 + approvedAfternoon * 0.5;
+      const bonus = Number(userObj?.adminBonusIncome) || 0;
+      const estimatedIncome = approvedMorning * LUONG_SANG + approvedAfternoon * LUONG_CHIEU + bonus;
+      const pendingCount = pendingMorning + pendingAfternoon;
+
+      return {
+        approvedMorning,
+        approvedAfternoon,
+        pendingMorning,
+        pendingAfternoon,
+        pendingCount,
+        workDays,
+        bonus,
+        estimatedIncome
+      };
+    }
+
+    function renderProfileCard() {
+      if (!currentUser) return;
+      users = loadUsers();
+      const me = users.find(u => u.username === currentUser.username) || currentUser;
+      const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
+      const stats = calculateUserMonthStats(me.username, ym, me);
+
+      document.querySelectorAll(".month-label-inline").forEach(el => {
+        el.textContent = `tháng ${formatMonthLabel(ym)}`;
+      });
+
+      const formattedWorkDays = Number.isInteger(stats.workDays) ? stats.workDays : stats.workDays.toFixed(1);
+      document.getElementById("myWorkDays").textContent = `${formattedWorkDays} công`;
+      document.getElementById("myShiftBreakdown").textContent = `${stats.approvedMorning} sáng • ${stats.approvedAfternoon} chiều`;
+      document.getElementById("myEstimatedIncome").textContent = formatMoney(stats.estimatedIncome);
+
+      const badge = document.getElementById("profileApprovalBadge");
+      if (stats.pendingCount > 0) {
+        badge.textContent = `Có ${stats.pendingCount} ca chờ Admin duyệt`;
+        badge.style.background = "#fef3c7";
+        badge.style.color = "#92400e";
+      } else {
+        badge.textContent = "Đã cập nhật theo Admin duyệt";
+        badge.style.background = "#dcfce7";
+        badge.style.color = "#15803d";
+      }
+    }
+
+    function renderPendingUsers() {
+      users = loadUsers();
+      const pending = users.filter(u => u.status === "pending");
+      updatePendingBadgeOnly();
+      const container = document.getElementById("pendingList");
+
+      if (pending.length === 0) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:14px;">Hiện chưa có yêu cầu đăng ký mới nào.</div>`;
+        return;
+      }
+
+      container.innerHTML = pending.map(u => `
+        <div class="pending-item">
+          <div><b>${u.name}</b> — Tài khoản: <b>${u.username}</b></div>
+          <div style="font-size:13px; color:var(--muted);">Vai trò: ${u.roleLabel || "Nhân viên"} • Gửi lúc: ${u.createdAt || ""}</div>
+          <div class="pending-actions">
+            <button type="button" class="btn-approve" onclick="decideUser('${u.username}', 'approved')">Duyệt tài khoản</button>
+            <button type="button" class="btn-reject" onclick="decideUser('${u.username}', 'rejected')">Từ chối</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function decideUser(username, decision) {
+      users = loadUsers();
+      if (decision === "rejected") {
+        users = users.filter(u => u.username !== username);
+      } else {
+        users = users.map(u => u.username === username ? { ...u, status: "approved" } : u);
+      }
+      saveUsers();
+      renderPendingUsers();
+      if (isAdmin() && activeAdminSection === "staff") renderAdminStaffPanel();
+      renderCalendar();
+      renderDayAttendanceOnly(selectedKey);
+    }
+
+    function deleteUserAccount(username) {
+      if (!isAdmin()) return;
+      if (username === "admin") return;
+      users = loadUsers();
+      const target = users.find(u => u.username === username);
+      if (!target) return;
+
+      const ok = confirm(`Bạn có chắc chắn muốn xóa tài khoản "${target.name}" (@${target.username}) không?`);
+      if (!ok) return;
+
+      users = users.filter(u => u.username !== username);
+      saveUsers();
+
+      if (localStorage.getItem("banhmy_session") === username) {
+        localStorage.removeItem("banhmy_session");
+      }
+
+      renderPendingUsers();
+      if (activeAdminSection === "staff") renderAdminStaffPanel();
+      renderCalendar();
+      renderDayAttendanceOnly(selectedKey);
+    }
+
+    function renderAdminLockPanel() {
+      if (!isAdmin()) return;
+      document.getElementById("lockSelectedDateLabel").textContent = formatDisplay(selectedKey);
+      const locked = isDayLocked(selectedKey);
+      const btn = document.getElementById("btnToggleDayLock");
+      if (locked) {
+        btn.textContent = "Mở khóa ngày này";
+        btn.className = "btn-mini btn-unlock";
+      } else {
+        btn.textContent = "Khóa ngày này";
+        btn.className = "btn-mini btn-lock";
+      }
+
+      const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
+      const lockedInMonth = Object.keys(lockedDays).filter(k => k.startsWith(ym + "-") && lockedDays[k]).length;
+      document.getElementById("lockStatusSummary").textContent = `Tháng này đang khóa ${lockedInMonth} ngày`;
+    }
+
+    function toggleDayLock(dateKey) {
+      if (!isAdmin()) return;
+      lockedDays[dateKey] = !lockedDays[dateKey];
+      saveLockedDays();
+      renderAdminLockPanel();
+      renderCalendar();
+      renderDayDetail(selectedKey);
+    }
+
+    function lockEntireMonth(shouldLock) {
+      if (!isAdmin()) return;
+      const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
+      const [year, month] = ym.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        lockedDays[key] = Boolean(shouldLock);
+      }
+      saveLockedDays();
+      renderAdminLockPanel();
+      renderCalendar();
+      renderDayDetail(selectedKey);
+    }
+
+    function renderAdminStaffPanel() {
+      if (!isAdmin()) return;
+      users = loadUsers();
+      const staffList = users.filter(u => u.role !== "admin" && u.status === "approved");
+      const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
+      document.getElementById("staffManageDateLabel").textContent = `Ngày chọn: ${formatDisplay(selectedKey)}`;
+
+      const container = document.getElementById("adminStaffList");
+      if (!staffList.length) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:14px;">Chưa có tài khoản nhân viên nào được duyệt.</div>`;
+        return;
+      }
+
+      container.innerHTML = staffList.map(stUser => {
+        const dayStates = getUserDayShiftStates(stUser.username, selectedKey);
+        const stats = calculateUserMonthStats(stUser.username, ym, stUser);
+        const workDaysText = Number.isInteger(stats.workDays) ? stats.workDays : stats.workDays.toFixed(1);
+
+        const renderShiftControl = (caKey, labelText, stateVal) => {
+          if (stateVal === "pending") {
+            return `
+              <button type="button" class="btn-mini" style="background:#fef3c7; color:#92400e; border-color:#fcd34d;" onclick="adminApproveShift('${stUser.username}', '${selectedKey}', '${caKey}')">
+                ${labelText}: Chờ duyệt → Bấm duyệt
+              </button>
+              <button type="button" class="btn-mini btn-lock" onclick="adminClearShift('${stUser.username}', '${selectedKey}', '${caKey}')">
+                Từ chối
+              </button>
+            `;
+          }
+          if (stateVal === "approved") {
+            return `
+              <button type="button" class="btn-mini btn-unlock" onclick="adminClearShift('${stUser.username}', '${selectedKey}', '${caKey}')">
+                ${labelText}: Đã duyệt ✓
+              </button>
+            `;
+          }
+          return `
+            <button type="button" class="btn-mini" onclick="adminApproveShift('${stUser.username}', '${selectedKey}', '${caKey}')">
+              ${labelText}: Chưa
+            </button>
+          `;
+        };
+
+        return `
+          <div class="staff-card">
+            <div class="staff-header">
+              <div>
+                <b>${stUser.name}</b> <span style="font-size:12px; color:var(--muted);">(@${stUser.username})</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:13px; font-weight:700; color:var(--primary-dark);">
+                  ${workDaysText} công • Thu nhập: ${formatMoney(stats.estimatedIncome)}
+                </span>
+                <button type="button" class="btn-mini btn-delete-user" onclick="deleteUserAccount('${stUser.username}')">
+                  Xóa tài khoản
+                </button>
+              </div>
+            </div>
+
+            <div style="font-size:12px; font-weight:600; margin-bottom:6px; color:var(--muted);">
+              Điểm danh ngày ${formatDisplay(selectedKey)} (Admin duyệt/chỉnh):
+            </div>
+            <div class="staff-shift-row">
+              ${renderShiftControl("sang", "Ca sáng", dayStates.sang)}
+              ${renderShiftControl("chieu", "Ca chiều", dayStates.chieu)}
+            </div>
+
+            <div class="staff-income-box">
+              <div style="font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                <span>Cộng/trừ thu nhập: <b>${formatMoney(stUser.adminBonusIncome)}</b></span>
+                <span>Chờ duyệt: <b>${stats.pendingCount} ca</b></span>
+              </div>
+              <div class="income-controls">
+                <input type="number" step="1000" id="bonusInput_${stUser.username}" placeholder="Số tiền cộng/trừ (vd: 50000)" value="${stUser.adminBonusIncome || ""}" />
+                <button type="button" class="btn-mini btn-unlock" onclick="adminSaveBonus('${stUser.username}')">
+                  Lưu cộng/trừ thu nhập
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function adminApproveShift(username, dateKey, caKey) {
+      if (!isAdmin()) return;
+      setUserDayShiftState(username, dateKey, caKey, "approved");
+      saveAttendance();
+      renderAdminStaffPanel();
+      renderProfileCard();
+      renderCalendar();
+      renderDayDetail(selectedKey);
+    }
+
+    function adminClearShift(username, dateKey, caKey) {
+      if (!isAdmin()) return;
+      setUserDayShiftState(username, dateKey, caKey, "none");
+      saveAttendance();
+      renderAdminStaffPanel();
+      renderProfileCard();
+      renderCalendar();
+      renderDayDetail(selectedKey);
+    }
+
+    function adminSaveBonus(username) {
+      if (!isAdmin()) return;
+      users = loadUsers();
+      const inputEl = document.getElementById(`bonusInput_${username}`);
+      const bonusVal = Number(inputEl ? inputEl.value : 0) || 0;
+
+      users = users.map(u => u.username === username ? { ...u, adminBonusIncome: bonusVal } : u);
+      saveUsers();
+      if (currentUser && currentUser.username === username) {
+        currentUser = users.find(u => u.username === username);
+      }
+      renderAdminStaffPanel();
+      renderProfileCard();
+    }
+
+    window.addEventListener("storage", function (e) {
+      if (e.key === "banhmy_users") {
+        users = loadUsers();
+        updatePendingBadgeOnly();
+        if (currentUser) {
+          const updatedMe = users.find(u => u.username === currentUser.username);
+          if (!updatedMe) {
+            logout();
+            return;
+          }
+          currentUser = updatedMe;
+          renderProfileCard();
+          if (isAdmin()) {
+            if (activeAdminSection === "register") renderPendingUsers();
+            if (activeAdminSection === "staff") renderAdminStaffPanel();
+          }
+          renderCalendar();
+          renderDayAttendanceOnly(selectedKey);
+        }
+      }
+      if (e.key === "banhmy_menu_v2" && currentUser) {
+        menuItems = loadMenuItems();
+        if (isAdmin() && activeAdminSection === "menu") renderAdminMenuPanel();
+        renderAdminMonthIncome();
+        renderDayDetail(selectedKey);
+      }
+      if (e.key === "banhmy_attendance" && currentUser) {
+        attendance = loadAttendance();
+        renderProfileCard();
+        renderAdminMonthIncome();
+        if (isAdmin() && activeAdminSection === "staff") renderAdminStaffPanel();
+        renderCalendar();
+        renderDayDetail(selectedKey);
+      }
+      if (e.key === "banhmy_locked_days" && currentUser) {
+        lockedDays = loadLockedDays();
+        if (isAdmin() && activeAdminSection === "lock") renderAdminLockPanel();
+        renderCalendar();
+        renderDayDetail(selectedKey);
+      }
+    });
+
+    function renderCalendar() {
+      users = loadUsers();
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+      const [year, month] = document.getElementById("monthPicker").value.split("-").map(Number);
+
+      const firstDay = new Date(year, month - 1, 1);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      let startWeekday = firstDay.getDay();
+      if (startWeekday === 0) startWeekday = 7;
+
+      for (let i = 1; i < startWeekday; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const locked = isDayLocked(key);
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        if (key === todayKey) cell.classList.add("today");
+        if (key === selectedKey) cell.classList.add("selected");
+        if (locked) cell.classList.add("locked-day");
+
+        const sangBadge = getCalendarShiftBadge(key, "sang", "Sáng", "badge-s");
+        const chieuBadge = getCalendarShiftBadge(key, "chieu", "Chiều", "badge-c");
+
+        cell.innerHTML = `
+          <div style="font-weight:700; font-size:14px;">${d}${locked ? " 🔒" : ""}</div>
+          ${sangBadge}
+          ${chieuBadge}
+        `;
+        cell.onclick = () => {
+          selectedKey = key;
+          renderCalendar();
+          renderDayDetail(key);
+          openOrderDrawer();
+          if (isAdmin()) {
+            if (activeAdminSection === "lock") renderAdminLockPanel();
+            if (activeAdminSection === "staff") renderAdminStaffPanel();
+          }
+        };
+        grid.appendChild(cell);
+      }
+
+      updateOrderTabBadge(selectedKey);
+      renderProfileCard();
+      renderAdminMonthIncome();
+      if (isAdmin()) {
+        if (activeAdminSection === "lock") renderAdminLockPanel();
+        if (activeAdminSection === "staff") renderAdminStaffPanel();
+      }
+    }
+
+    /* GỌI MÓN: CHỈ DÙNG + / - VÀ NHẬP SỐ LƯỢNG, KHÔNG MẤT MÓN KHÁC */
+    function renderDayDetail(key) {
+      menuItems = loadMenuItems();
+      document.getElementById("dayDetailTitle").textContent = `Gọi món ngày ${formatDisplay(key)}`;
+      updateOrderTabBadge(key);
+      const body = document.getElementById("dayDetailBody");
+
+      const itemsHtml = menuItems.map((item, idx) => {
+        const qtyNum = getItemDayQty(key, item.name);
+
+        return `
+          <div class="food-row">
+            <div class="food-main">
+              ${item.image
+                ? `<img src="${item.image}" alt="${item.name}" class="food-thumb" />`
+                : `<div class="food-thumb">🥖</div>`
+              }
+              <div class="food-info">
+                <span class="food-name">${item.name}</span>
+                <span class="food-price">${formatMoney(item.price)}</span>
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button type="button" class="btn-qty-step" onclick="stepDayItemQty('${key}', ${idx}, -1)">-</button>
+              <input
+                type="number"
+                min="0"
+                id="qtyInput_${key}_${idx}"
+                class="qty-input"
+                value="${qtyNum > 0 ? qtyNum : ""}"
+                placeholder="0"
+                oninput="onDayQtyInput('${key}', ${idx}, this.value)"
+              />
+              <button type="button" class="btn-qty-step" onclick="stepDayItemQty('${key}', ${idx}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        <div class="shift-box">
+          <div style="font-weight:700; margin-bottom:6px; color:var(--primary-dark);">
+            Danh sách món trong ngày ${formatShortDisplay(key)}
+          </div>
+          ${itemsHtml}
+        </div>
+        <div id="daySummaryContainer" class="day-summary-box"></div>
+        <div id="dayAttendanceContainer" class="day-attendance-box"></div>
+      `;
+
+      renderDaySummaryOnly(key);
+    }
+
+    function persistItemQty(key, itemName, rawQty) {
+      ensureDay(key);
+      const cleanQty = Math.max(0, Math.floor(Number(rawQty) || 0));
+      attendance[key].mon_ngay[itemName] = {
+        checked: cleanQty > 0,
+        qty: cleanQty
+      };
+      if (attendance[key].mon_sang && itemName in attendance[key].mon_sang) {
+        delete attendance[key].mon_sang[itemName];
+      }
+      if (attendance[key].mon_chieu && itemName in attendance[key].mon_chieu) {
+        delete attendance[key].mon_chieu[itemName];
+      }
+      saveAttendance();
+      updateOrderTabBadge(key);
+      renderDaySummaryOnly(key);
+      renderAdminMonthIncome();
+      return cleanQty;
+    }
+
+    function stepDayItemQty(key, idx, delta) {
+      const item = menuItems[idx];
+      if (!item) return;
+      const curQty = getItemDayQty(key, item.name);
+      const nextQty = persistItemQty(key, item.name, curQty + delta);
+      const inputEl = document.getElementById(`qtyInput_${key}_${idx}`);
+      if (inputEl) {
+        inputEl.value = nextQty > 0 ? String(nextQty) : "";
+      }
+    }
+
+    function onDayQtyInput(key, idx, rawVal) {
+      const item = menuItems[idx];
+      if (!item) return;
+      persistItemQty(key, item.name, rawVal);
+    }
+
+    // Tự động khôi phục phiên đăng nhập khi F5
+    const savedSession = localStorage.getItem("banhmy_session");
+    if (savedSession) {
+      const found = users.find(u => u.username === savedSession && u.status === "approved");
+      if (found) {
+        currentUser = found;
+        openApp();
+      }
+    }
+  </script>
+</body>
+</html>
+```[cite: 11, 13, 14, 15]
