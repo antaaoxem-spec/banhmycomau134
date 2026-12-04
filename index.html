@@ -89,6 +89,7 @@
       font-size: 14px;
       cursor: pointer;
       color: var(--muted);
+      transition: all 0.2s ease;
     }
 
     .switch-auth button.active {
@@ -130,6 +131,11 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
     }
 
     .btn-primary {
@@ -164,15 +170,23 @@
       display: none !important;
     }
 
+    /* TOPBAR + THANH ĐIỂM DANH ẨN HÌNH CHỮ NHẬT DẸP DÀI DƯỚI BÁNH MỲ CÔ MẨU */
     .topbar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       background: var(--card);
       padding: 14px 16px;
       border-radius: 14px;
       margin-bottom: 14px;
       border: 1px solid #fde68a;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .topbar-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
     }
 
     .topbar h2 {
@@ -195,6 +209,256 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+
+    .btn-logout:active {
+      transform: scale(0.95);
+    }
+
+    /* Thanh hình chữ nhật dẹp dài điểm danh ca làm ẩn dưới Bánh mỳ cô Mẩu */
+    .checkin-slim-wrapper {
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .checkin-slim-bar {
+      width: 100%;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid #d1d5db;
+      background: #e5e7eb;
+      color: #4b5563;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.15s ease, box-shadow 0.25s ease;
+    }
+
+    .checkin-slim-bar:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    }
+
+    .checkin-slim-bar:active {
+      transform: scale(0.985);
+    }
+
+    /* Trạng thái màu xám khi chưa điểm danh */
+    .checkin-slim-bar.state-unmarked {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+      color: #4b5563;
+    }
+
+    /* Trạng thái chờ duyệt */
+    .checkin-slim-bar.state-pending {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    /* Trạng thái đã duyệt */
+    .checkin-slim-bar.state-approved {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #15803d;
+    }
+
+    /* Trạng thái khóa ngày */
+    .checkin-slim-bar.state-locked {
+      background: #f3f4f6;
+      border-color: #fca5a5;
+      color: var(--red);
+    }
+
+    .checkin-slim-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .checkin-slim-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+      flex-shrink: 0;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .state-pending .checkin-slim-dot {
+      background: #f59e0b;
+      animation: pulseDot 1.4s infinite ease-in-out;
+    }
+
+    .state-approved .checkin-slim-dot {
+      background: var(--green);
+    }
+
+    .state-locked .checkin-slim-dot {
+      background: var(--red);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    .checkin-slim-arrow {
+      font-size: 11px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    .checkin-slim-bar.expanded .checkin-slim-arrow {
+      transform: rotate(180deg);
+    }
+
+    /* Khối điểm danh nổi bật: nhân viên nhìn thấy đầu tiên */
+    .checkin-slim-wrapper { margin-top: 14px; }
+
+    .checkin-slim-bar,
+    .checkin-slim-bar.state-unmarked {
+      position: relative;
+      overflow: hidden;
+      height: auto;
+      min-height: 76px;
+      padding: 12px 14px;
+      gap: 10px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+    }
+
+    .checkin-slim-bar.state-unmarked {
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      border-color: #fecaca;
+      color: #fff;
+      animation: checkinGlow 1.6s infinite;
+    }
+
+    /* Vệt sáng quét ngang */
+    .checkin-slim-bar.state-unmarked::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -60%;
+      width: 40%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      animation: checkinShine 2.8s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes checkinGlow {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 11px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    @keyframes checkinShine {
+      0% { left: -60%; }
+      60%, 100% { left: 130%; }
+    }
+
+    .checkin-slim-left {
+      flex: 1;
+      gap: 12px;
+      white-space: normal;
+      text-align: left;
+    }
+
+    .checkin-hero-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .state-unmarked .checkin-hero-icon {
+      animation: bellSwing 2.2s ease-in-out infinite;
+    }
+
+    .checkin-hero-title {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    .checkin-hero-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .state-unmarked .checkin-slim-dot { background: #fde047; }
+
+    .checkin-hero-cta {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      color: #b91c1c;
+      padding: 8px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .state-pending .checkin-hero-cta { color: #92400e; }
+    .state-approved .checkin-hero-cta { color: #15803d; }
+
+    @media (max-width: 420px) {
+      .checkin-hero-icon { display: none; }
+      .checkin-hero-title { font-size: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .checkin-slim-bar.state-unmarked,
+      .checkin-slim-bar.state-unmarked::after,
+      .state-unmarked .checkin-hero-icon {
+        animation: none;
+      }
+    }
+
+    /* Khung xổ xuống mượt mà của thanh điểm danh ẩn */
+    .checkin-drawer-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, margin-top 0.3s ease;
+      margin-top: 0;
+    }
+
+    .checkin-drawer-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 10px;
+    }
+
+    .checkin-drawer-inner {
+      overflow: hidden;
     }
 
     .card-title {
@@ -217,58 +481,241 @@
       user-select: none;
     }
 
+    /* HIỆU ỨNG ANIMATION KHI LƯỚT BẢNG CÔNG THÁNG VÀ THÙ LAO NHÂN VIÊN */
     .swipe-zone {
       touch-action: pan-y;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, box-shadow 0.28s ease;
+      will-change: transform, opacity;
     }
 
-    /* 4 ô vuông chức năng của Admin */
+    .swipe-zone.live-dragging {
+      transition: none;
+      box-shadow: 0 8px 24px rgba(217, 119, 6, 0.14);
+    }
+
+    .swipe-zone.slide-out-left {
+      transform: translateX(-54px) scale(0.975) rotate(-0.4deg);
+      opacity: 0;
+    }
+
+    .swipe-zone.slide-out-right {
+      transform: translateX(54px) scale(0.975) rotate(0.4deg);
+      opacity: 0;
+    }
+
+    @keyframes monthSlideInRight {
+      0% {
+        transform: translateX(52px) scale(0.975);
+        opacity: 0;
+      }
+      70% {
+        transform: translateX(-4px) scale(1.003);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes monthSlideInLeft {
+      0% {
+        transform: translateX(-52px) scale(0.975);
+        opacity: 0;
+      }
+      70% {
+        transform: translateX(4px) scale(1.003);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .swipe-zone.slide-in-next {
+      animation: monthSlideInRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .swipe-zone.slide-in-prev {
+      animation: monthSlideInLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Khối điểm danh ca sáng / chiều bên trong ngăn kéo thanh ẩn */
+    .staff-checkin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .checkin-shift-btn {
+      border: 1.5px solid #d1d5db;
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 10px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.25s ease, box-shadow 0.2s ease;
+    }
+
+    .checkin-shift-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .checkin-shift-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .checkin-shift-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .checkin-shift-btn.state-none {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    .checkin-shift-btn.state-pending {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .checkin-shift-btn.state-approved {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .checkin-shift-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .checkin-shift-wage {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .checkin-shift-status {
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .state-none .checkin-shift-status { color: #6b7280; }
+    .state-pending .checkin-shift-status { color: #b45309; }
+    .state-approved .checkin-shift-status { color: #15803d; }
+
+    .checkin-note {
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .checkin-note.locked {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    /* 5 Ô CHỨC NĂNG ADMIN: CHUÔNG THÔNG BÁO Ở ĐẦU TIÊN BÊN TRÁI + 4 Ô QUẢN LÝ */
     .admin-tile-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
       margin-bottom: 14px;
     }
 
     .admin-tile-btn {
       position: relative;
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 1 / 1.05;
       background: var(--card);
       border: 2px solid #fde68a;
       border-radius: 14px;
-      padding: 8px 6px;
+      padding: 6px 4px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.2s ease,
+                  background 0.2s ease,
+                  box-shadow 0.2s ease;
     }
 
     .admin-tile-btn:hover {
       border-color: var(--primary);
       transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(217, 119, 6, 0.14);
+    }
+
+    .admin-tile-btn:active {
+      transform: scale(0.91);
     }
 
     .admin-tile-btn.active {
-      background: #fffbeb;
+      background: linear-gradient(180deg, #fffbeb, #fef3c7);
       border-color: var(--primary-dark);
-      box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.18);
+      box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .admin-tile-btn.tile-pressed {
+      animation: tileTapPulse 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes tileTapPulse {
+      0% { transform: scale(0.9); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
     }
 
     .admin-tile-icon {
-      font-size: 22px;
+      font-size: 20px;
       line-height: 1;
+      transition: transform 0.22s ease;
+    }
+
+    .admin-tile-btn:hover .admin-tile-icon {
+      transform: scale(1.12);
+    }
+
+    /* Hiệu ứng rung chuông khi có thông báo mới */
+    .bell-ringing {
+      display: inline-block;
+      transform-origin: top center;
+      animation: bellSwing 2.2s ease-in-out infinite;
+    }
+
+    @keyframes bellSwing {
+      0%, 60%, 100% { transform: rotate(0deg); }
+      10% { transform: rotate(16deg); }
+      20% { transform: rotate(-14deg); }
+      30% { transform: rotate(10deg); }
+      40% { transform: rotate(-8deg); }
+      50% { transform: rotate(4deg); }
     }
 
     .admin-tile-text {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text);
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.18;
     }
 
     .admin-tile-btn.active .admin-tile-text {
@@ -277,8 +724,8 @@
 
     .admin-tile-badge {
       position: absolute;
-      top: 6px;
-      right: 6px;
+      top: 5px;
+      right: 5px;
       background: var(--red);
       color: #fff;
       font-size: 10px;
@@ -286,6 +733,103 @@
       padding: 1px 5px;
       border-radius: 999px;
       line-height: 1.3;
+      box-shadow: 0 1px 4px rgba(220, 38, 38, 0.35);
+    }
+
+    /* Animation mở card chức năng Admin */
+    .admin-panel-anim {
+      animation: panelPopIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transform-origin: top center;
+    }
+
+    @keyframes panelPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.975);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Hộp thông báo chuông Admin (hỗ trợ lướt trái/phải đổi tab hoặc làm mới mượt) */
+    .bell-tabs {
+      display: flex;
+      gap: 6px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .bell-tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .bell-tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .bell-tab-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .bell-feed-zone {
+      touch-action: pan-y;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .bell-feed-zone.feed-slide-left {
+      animation: monthSlideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .bell-feed-zone.feed-slide-right {
+      animation: monthSlideInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .notif-item {
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      background: #fffbeb;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .notif-item.notif-checkin {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .notif-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+
+    .notif-tag.tag-reg {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .notif-tag.tag-shift {
+      background: var(--blue-bg);
+      color: #1d4ed8;
     }
 
     .pending-item {
@@ -313,6 +857,11 @@
       color: #fff;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.18s ease;
+    }
+
+    .btn-approve:active {
+      transform: scale(0.96);
     }
 
     .btn-reject {
@@ -325,6 +874,11 @@
       color: var(--red);
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.18s ease;
+    }
+
+    .btn-reject:active {
+      transform: scale(0.96);
     }
 
     .weekdays {
@@ -359,6 +913,10 @@
     .day-cell:hover:not(.empty) {
       border-color: var(--primary);
       transform: translateY(-1px);
+    }
+
+    .day-cell:active:not(.empty) {
+      transform: scale(0.95);
     }
 
     .day-cell.empty {
@@ -400,11 +958,12 @@
     .badge-p { background: #fef3c7; color: #92400e; }
     .badge-none { background: #f3f4f6; color: #9ca3af; }
 
+    /* Danh sách món phóng to để nhân viên dễ bấm +/- */
     .shift-box {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border: 1px solid #fcd34d;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
       background: #fff;
     }
 
@@ -412,27 +971,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 0;
+      padding: 12px 0;
       border-bottom: 1px solid #f3f4f6;
-      gap: 8px;
+      gap: 10px;
     }
 
     .food-row:last-child {
       border-bottom: none;
+      padding-bottom: 4px;
     }
 
     .food-main {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex: 1;
       min-width: 0;
     }
 
     .food-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
       object-fit: cover;
       border: 1px solid #fde68a;
       background: #fffbeb;
@@ -440,25 +1000,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 24px;
     }
 
     .food-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
     }
 
     .food-name {
-      font-weight: 600;
-      font-size: 14px;
+      font-weight: 700;
+      font-size: 15px;
       color: var(--text);
       line-height: 1.3;
     }
 
     .food-price {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--primary-dark);
     }
@@ -466,39 +1026,48 @@
     .qty-controls {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .btn-qty-step {
-      width: 28px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid #d1d5db;
       background: #f9fafb;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 20px;
+      line-height: 1;
       cursor: pointer;
       color: var(--text);
       padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .btn-qty-step:hover {
       background: #fef3c7;
-      border-color: #fcd34d;
+      border-color: var(--primary);
+      color: var(--primary-dark);
     }
 
     .btn-qty-step:active {
-      transform: scale(0.95);
+      transform: scale(0.92);
+      background: #fde68a;
     }
 
     .qty-input {
-      width: 48px;
-      padding: 5px 2px;
-      font-size: 14px;
-      font-weight: 700;
+      width: 56px;
+      height: 40px;
+      padding: 4px 2px;
+      font-size: 16px;
+      font-weight: 800;
       text-align: center;
-      border-radius: 8px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
     }
 
     .day-summary-box {
@@ -655,28 +1224,17 @@
       font-weight: 600;
     }
 
-    .info-note {
-      font-size: 13px;
-      color: var(--muted);
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      line-height: 1.45;
-    }
-
     .lock-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
       background: #fffbeb;
       border: 1px solid #fde68a;
       border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      font-size: 13px;
+      padding: 12px 14px;
+      font-size: 14px;
     }
 
     .btn-mini {
@@ -687,18 +1245,36 @@
       font-size: 12px;
       cursor: pointer;
       background: #fff;
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+
+    .btn-mini:active {
+      transform: scale(0.95);
+    }
+
+    .btn-lock-toggle {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-lock-toggle:active {
+      transform: scale(0.94);
     }
 
     .btn-lock {
       background: var(--red-bg);
       color: var(--red);
-      border-color: #fca5a5;
+      border: 1px solid #fca5a5;
     }
 
     .btn-unlock {
       background: var(--green-bg);
       color: #15803d;
-      border-color: #86efac;
+      border: 1px solid #86efac;
     }
 
     .btn-delete-user {
@@ -791,6 +1367,72 @@
       background: #fff;
     }
 
+    /* Hiệu ứng thực đơn: mở form sửa, món vừa lưu / vừa thêm */
+    .menu-admin-item.anim-open {
+      animation: panelPopIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .menu-admin-item.anim-flash {
+      animation: menuFlash 0.9s ease;
+    }
+
+    @keyframes menuFlash {
+      0% { transform: scale(0.96); background: #fde68a; }
+      35% { transform: scale(1.02); }
+      100% { transform: scale(1); background: #fff; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .menu-admin-item.anim-open,
+      .menu-admin-item.anim-flash {
+        animation: none;
+      }
+    }
+
+    .menu-order-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .menu-order-btns .btn-mini {
+      width: 34px;
+      height: 28px;
+      padding: 0;
+    }
+
+    .menu-order-btns .btn-mini:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .menu-admin-actions {
+      flex-direction: column;
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .menu-admin-item.editing {
+      display: block;
+      border-color: var(--primary);
+      background: #fffbeb;
+    }
+
+    .menu-edit-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .menu-edit-preview input {
+      padding: 7px;
+      font-size: 13px;
+      min-width: 0;
+    }
+
     /* Nút ẩn cạnh trái & ngăn kéo gọi món */
     .left-hidden-tab {
       position: fixed;
@@ -867,7 +1509,7 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: min(410px, 92vw);
+      width: min(440px, 95vw);
       background: var(--bg);
       z-index: 1000;
       box-shadow: 8px 0 30px rgba(0, 0, 0, 0.18);
@@ -952,6 +1594,613 @@
       background: #fef3c7;
       transform: translateY(-1px);
     }
+
+    .btn-open-order-inline:active {
+      transform: scale(0.95);
+    }
+
+    /* ===== LÀM NỔI BẬT NHẸ, GIỮ PHONG CÁCH CƠ BẢN ===== */
+    .auth-box, .topbar, .card {
+      border: 2px solid #fbbf24;
+      box-shadow: 0 5px 16px rgba(180, 83, 9, 0.1);
+    }
+
+    .topbar { border-top: 6px solid var(--primary); }
+
+    .topbar h2 {
+      font-size: 23px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      padding-bottom: 10px;
+      border-bottom: 2px solid #fde68a;
+    }
+
+    .admin-income-hero { border-width: 2px; }
+    .admin-income-main { font-size: 32px; }
+    .stat-box { border: 2px solid #fcd34d; }
+    .stat-val { font-size: 21px; }
+
+    .admin-tile-btn { border-color: #fbbf24; }
+    .admin-tile-text { font-weight: 800; }
+    .admin-tile-btn.active { background: var(--primary-dark); }
+    .admin-tile-btn.active .admin-tile-text { color: #fff; }
+
+    .day-cell:not(.empty):not(.today):not(.locked-day) { border-color: #fcd34d; }
+    .day-cell.today { border-color: var(--primary-dark); background: #fef3c7; }
+
+    @media (max-width: 420px) {
+      .topbar h2 { font-size: 19px; }
+      .card-title { font-size: 17px; }
+    }
+
+    /* ===== CA SÁNG MÀU CAM, CA CHIỀU MÀU XANH ===== */
+    #btnStaffMorning { --ca: #ea580c; --ca-bg: #ffedd5; --ca-text: #9a3412; }
+    #btnStaffAfternoon { --ca: #2563eb; --ca-bg: #dbeafe; --ca-text: #1e40af; }
+
+    #btnStaffMorning, #btnStaffAfternoon {
+      background: var(--ca-bg);
+      border: 2px solid var(--ca);
+    }
+
+    #btnStaffMorning .checkin-shift-top, #btnStaffAfternoon .checkin-shift-top,
+    #btnStaffMorning .checkin-shift-wage, #btnStaffAfternoon .checkin-shift-wage,
+    #btnStaffMorning .checkin-shift-status, #btnStaffAfternoon .checkin-shift-status {
+      color: var(--ca-text);
+    }
+
+    /* Chờ duyệt: viền nét đứt */
+    #btnStaffMorning.state-pending, #btnStaffAfternoon.state-pending {
+      border-style: dashed;
+    }
+
+    /* Đã duyệt: tô đậm, chữ trắng */
+    #btnStaffMorning.state-approved, #btnStaffAfternoon.state-approved {
+      background: var(--ca);
+      opacity: 1;
+    }
+
+    #btnStaffMorning.state-approved .checkin-shift-top, #btnStaffAfternoon.state-approved .checkin-shift-top,
+    #btnStaffMorning.state-approved .checkin-shift-wage, #btnStaffAfternoon.state-approved .checkin-shift-wage,
+    #btnStaffMorning.state-approved .checkin-shift-status, #btnStaffAfternoon.state-approved .checkin-shift-status {
+      color: #fff;
+    }
+
+    /* Ngày bị khóa: làm mờ */
+    #btnStaffMorning.state-none:disabled, #btnStaffAfternoon.state-none:disabled {
+      opacity: 0.5;
+    }
+
+    .pending-staff-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px dashed #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    button.pending-staff-chip { cursor: pointer; }
+
+    /* Màu tên nhân viên theo ca: sáng cam, chiều xanh */
+    .approved-staff-chip.morning { background: #ffedd5; color: #9a3412; }
+
+    /* ===== TỐI ƯU CHO MÁY TÍNH ===== */
+    .left-order-drawer:not(.open) {
+      visibility: hidden;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.36s;
+    }
+
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    .day-cell:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    @media (min-width: 900px) {
+      .container { max-width: 780px; padding: 24px 16px; }
+      #authScreen { max-width: 460px; margin-left: auto; margin-right: auto; margin-top: 60px; }
+      .day-cell { min-height: 82px; padding: 7px 4px; }
+      .badge { font-size: 11.5px; }
+      .calendar-grid { gap: 7px; }
+      .admin-tile-grid { gap: 10px; }
+      .admin-tile-btn { aspect-ratio: auto; min-height: 98px; }
+      .admin-tile-icon { font-size: 26px; }
+      .admin-tile-text { font-size: 12.5px; }
+      .left-order-drawer { width: 500px; }
+    }
+
+    @media (hover: hover) {
+      .btn-logout:hover, .btn-approve:hover, .btn-reject:hover,
+      .btn-mini:not(:disabled):hover, .btn-lock-toggle:hover,
+      .bell-tab-btn:hover, .switch-auth button:hover { filter: brightness(0.94); }
+    }
+
+    /* ===== ĐÃ ĐIỂM DANH: XANH LÁ NHẤP NHÁY ===== */
+    .checkin-slim-bar.state-pending,
+    .checkin-slim-bar.state-approved {
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      border-color: #bbf7d0;
+      color: #fff;
+      animation: checkinGlowGreen 1.6s infinite;
+    }
+
+    .checkin-slim-bar.state-pending::after,
+    .checkin-slim-bar.state-approved::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -60%;
+      width: 40%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      animation: checkinShine 2.8s infinite;
+      pointer-events: none;
+    }
+
+    .state-pending .checkin-hero-icon,
+    .state-approved .checkin-hero-icon {
+      animation: bellSwing 2.2s ease-in-out infinite;
+    }
+
+    .state-pending .checkin-slim-dot { background: #fde047; }
+    .state-approved .checkin-slim-dot { background: #fff; }
+    .state-pending .checkin-hero-cta,
+    .state-approved .checkin-hero-cta { color: #15803d; }
+
+    @keyframes checkinGlowGreen {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6); }
+      70% { box-shadow: 0 0 0 11px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .checkin-slim-bar.state-pending,
+      .checkin-slim-bar.state-approved,
+      .checkin-slim-bar.state-pending::after,
+      .checkin-slim-bar.state-approved::after,
+      .state-pending .checkin-hero-icon,
+      .state-approved .checkin-hero-icon {
+        animation: none;
+      }
+    }
+
+    /* ===== MÀU THEO TRẠNG THÁI: CHỜ DUYỆT CAM, ĐÃ DUYỆT XANH LÁ ===== */
+    .checkin-slim-bar.state-unmarked {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+    }
+
+    .checkin-slim-bar.state-pending {
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+      border-color: #fed7aa;
+      animation-name: checkinGlowOrange;
+    }
+
+    .state-pending .checkin-hero-cta { color: #c2410c; }
+
+    @keyframes checkinGlowOrange {
+      0% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.6); }
+      70% { box-shadow: 0 0 0 11px rgba(234, 88, 12, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .checkin-slim-bar.state-pending { animation: none; }
+    }
+
+    .badge-p { background: #ea580c; color: #fff; }
+    .badge-s { background: #16a34a; color: #fff; }
+
+    .approved-staff-chip.morning,
+    .approved-staff-chip.afternoon { background: #16a34a; color: #fff; }
+
+    .pending-staff-chip { background: #ffedd5; border-color: #ea580c; color: #9a3412; }
+
+    /* ===== CHỜ DUYỆT VÀNG • SÁNG XANH DƯƠNG • CHIỀU HỒNG NHẠT • NGÀY ĐÃ DUYỆT NỀN XANH LÁ ===== */
+    .checkin-slim-bar.state-pending {
+      background: linear-gradient(135deg, #fde047, #facc15);
+      border-color: #fef08a;
+      color: #422006;
+      animation-name: checkinGlowYellow;
+    }
+
+    .state-pending .checkin-slim-dot { background: #a16207; }
+    .state-pending .checkin-hero-cta { color: #854d0e; }
+
+    @keyframes checkinGlowYellow {
+      0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.8); }
+      70% { box-shadow: 0 0 0 11px rgba(250, 204, 21, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+    }
+
+    .badge-sang { background: #dbeafe; color: #1d4ed8; }
+    .badge-chieu { background: #d1fae5; color: #047857; }
+    .badge-sang.badge-done { background: #3b82f6; color: #fff; }
+    .badge-chieu.badge-done { background: #10b981; color: #fff; }
+    .badge-p { background: #facc15; color: #422006; box-shadow: inset 0 0 0 1px #eab308; }
+
+    /* Ca sáng = xanh trời nhạt | Ca chiều = xanh bạc hà | Đủ 2 ca = hồng */
+    .day-cell.approved-sang,
+    .day-cell.approved-sang.selected,
+    .day-cell.approved-sang.today,
+    .day-cell.approved-sang.locked-day { background: #eff6ff; }
+
+    .day-cell.approved-chieu,
+    .day-cell.approved-chieu.selected,
+    .day-cell.approved-chieu.today,
+    .day-cell.approved-chieu.locked-day { background: #ecfdf5; }
+
+    .day-cell.approved-full,
+    .day-cell.approved-full.selected,
+    .day-cell.approved-full.today,
+    .day-cell.approved-full.locked-day { background: #fff1f7; }
+
+    #btnStaffMorning { --ca: #2563eb; --ca-bg: #dbeafe; --ca-text: #1e40af; }
+    #btnStaffAfternoon { --ca: #10b981; --ca-bg: #d1fae5; --ca-text: #047857; }
+    #btnStaffAfternoon.state-approved { background: #a7f3d0; border-width: 3px; }
+    #btnStaffAfternoon.state-approved .checkin-shift-top,
+    #btnStaffAfternoon.state-approved .checkin-shift-wage,
+    #btnStaffAfternoon.state-approved .checkin-shift-status { color: #065f46; }
+
+    .pending-staff-chip { background: #fef08a; border-color: #eab308; color: #422006; }
+
+    /* Viền xanh lá cho ngày đã được duyệt điểm danh */
+    #calendarGrid .day-cell.approved-sang { border: 2px solid #93c5fd; }
+    #calendarGrid .day-cell.approved-chieu { border: 2px solid #6ee7b7; }
+    #calendarGrid .day-cell.approved-full { border: 2px solid #f9a8d4; }
+
+    #calendarGrid .day-cell.approved-sang.selected { box-shadow: 0 0 0 2px #60a5fa; }
+    #calendarGrid .day-cell.approved-chieu.selected { box-shadow: 0 0 0 2px #34d399; }
+    #calendarGrid .day-cell.approved-full.selected { box-shadow: 0 0 0 2px #f472b6; }
+
+    /* Bóng nhẹ cho ô đã duyệt */
+    #calendarGrid .day-cell.approved-day { box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+
+    /* ===== XEM THÊM: CÁC MÓN BÁN TRONG THÁNG ===== */
+    .btn-month-items {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border: 2px solid #fbbf24;
+      border-radius: 10px;
+      background: #fffbeb;
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-month-items:hover { background: #fef3c7; }
+    .btn-month-items:active { transform: scale(0.97); }
+    .month-items-arrow { font-size: 11px; transition: transform 0.35s ease; }
+    .btn-month-items[aria-expanded="true"] .month-items-arrow { transform: rotate(180deg); }
+
+    .month-items-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, visibility 0s 0.4s;
+    }
+
+    .month-items-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .month-items-inner { overflow: hidden; min-height: 0; }
+
+    .month-item-row {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .month-item-top, .month-item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .month-item-name { font-weight: 700; font-size: 14px; min-width: 0; }
+    .month-item-amount { font-weight: 800; font-size: 14px; color: var(--primary-dark); white-space: nowrap; }
+    .month-item-bottom { margin-top: 7px; }
+    .month-item-track { flex: 1; height: 7px; border-radius: 99px; background: #fef3c7; overflow: hidden; }
+    .month-item-bar { height: 100%; border-radius: 99px; background: var(--primary); transform-origin: left; }
+    .month-item-qty { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .month-item-empty { margin-top: 8px; text-align: center; font-size: 13px; color: var(--muted); }
+
+    .month-items-panel.animate .month-item-row {
+      animation: monthItemIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i) * 0.07s);
+    }
+
+    .month-items-panel.animate .month-item-bar {
+      animation: monthBarGrow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i) * 0.07s + 0.15s);
+    }
+
+    @keyframes monthItemIn {
+      from { opacity: 0; transform: translateX(-24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes monthBarGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .month-items-panel, .month-items-panel.open { transition: none; }
+      .month-items-panel.animate .month-item-row,
+      .month-items-panel.animate .month-item-bar { animation: none; }
+    }
+  
+    /* ===== DUYỆT ĐIỂM DANH NHỎ GỌN DƯỚI BẢNG CÔNG ===== */
+    .day-approval { margin: -4px 0 14px; }
+    .day-approval-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .ap-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 6px 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      font-size: 12.5px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .ap-chip.ap-chieu { border-color: #6ee7b7; background: #ecfdf5; }
+    .ap-chip.ap-pending { border-color: #facc15; background: #fef9c3; }
+
+    .ap-name {
+      flex: 1;
+      min-width: 0;
+      font-weight: 700;
+      color: #1f2937;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ap-name small { font-weight: 600; color: var(--muted); margin-left: 2px; }
+
+    .ap-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease, opacity 0.2s ease, filter 0.15s ease;
+    }
+    .ap-btn:hover:not(:disabled) { filter: brightness(0.95); }
+    .ap-btn:active:not(:disabled) { transform: scale(0.92); }
+    .ap-yes { background: #16a34a; color: #fff; }
+    .ap-no { background: #fff; color: #be123c; box-shadow: inset 0 0 0 1.5px #fda4af; }
+    .ap-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Hiệu ứng: từng chip trượt nhẹ từ trên xuống, lần lượt */
+    .ap-animate .ap-chip {
+      animation: apSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i, 0) * 0.07s);
+    }
+    @keyframes apSlideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    /* Chip chờ duyệt nhấp nháy nhẹ để dễ thấy */
+    .ap-chip.ap-pending .ap-yes { animation: apPulse 1.8s ease-in-out infinite; }
+    @keyframes apPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
+      60% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ap-animate .ap-chip, .ap-chip.ap-pending .ap-yes { animation: none; }
+    }
+  
+    /* ===== NGÀY ĐÃ KHÓA: viền đỏ; nền giữ màu điểm danh nếu đã điểm danh, chưa điểm danh thì nền đỏ nhạt ===== */
+    #calendarGrid .day-cell.locked-day,
+    #calendarGrid .day-cell.locked-day.today,
+    #calendarGrid .day-cell.locked-day.approved-sang,
+    #calendarGrid .day-cell.locked-day.approved-chieu,
+    #calendarGrid .day-cell.locked-day.approved-full {
+      border: 2px solid #ef4444;
+    }
+    #calendarGrid .day-cell.locked-day:not(.approved-day) { background: #fee2e2; }
+    #calendarGrid .day-cell.locked-day.selected { box-shadow: 0 0 0 2px #f87171; }
+  
+    /* ===== THU NHẬP: SỐ TIỀN − CHI PHÍ, THÙ LAO NHÂN VIÊN, THU CHI ===== */
+    .admin-income-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+    .admin-income-minus {
+      font-size: 18px;
+      font-weight: 800;
+      color: #dc2626;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+    .admin-income-minus.is-zero { color: #9ca3af; }
+    .admin-income-net {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #15803d;
+    }
+    .admin-income-net:empty { display: none; }
+    .admin-income-net.is-negative { color: #dc2626; }
+
+    #adminIncomeCard .btn-month-items + .month-items-panel + .btn-month-items { margin-top: 8px; }
+    .wage-total { background: #fffbeb; border-color: #fbbf24; }
+
+    .cf-form {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .cf-seg { grid-column: 1 / -1; display: flex; gap: 6px; }
+    .cf-seg-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1.5px solid #e5e7eb;
+      background: #fff;
+      color: #6b7280;
+      font-size: 13.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    }
+    .cf-seg-btn:active { transform: scale(0.96); }
+    .cf-seg-btn.cf-chi.active { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
+    .cf-seg-btn.cf-thu.active { background: #dcfce7; border-color: #4ade80; color: #15803d; }
+    .cf-form input { min-width: 0; margin: 0; }
+    .cf-form .cf-note, .cf-form .cf-add { grid-column: 1 / -1; }
+
+    .cf-summary { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .cf-sum { flex: 1; padding: 8px 10px; border-radius: 10px; font-size: 13px; text-align: center; }
+    .cf-sum-thu { background: #dcfce7; color: #15803d; }
+    .cf-sum-chi { background: #fee2e2; color: #b91c1c; }
+
+    .cf-row-chi { border-color: #fecaca; }
+    .cf-row-thu { border-color: #bbf7d0; }
+    .cf-amount { font-weight: 800; font-size: 14px; white-space: nowrap; }
+    .cf-amount-chi { color: #dc2626; }
+    .cf-amount-thu { color: #16a34a; }
+    .cf-del {
+      border: none;
+      background: transparent;
+      color: #be123c;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .cf-del:hover { background: #ffe4e6; }
+  
+    /* ===== 3 MỤC XẾP NGANG ===== */
+    .income-tabs { display: flex; gap: 6px; margin-top: 10px; }
+    .income-tabs .btn-month-items {
+      flex: 1;
+      min-width: 0;
+      margin-top: 0;
+      padding: 10px 4px;
+      font-size: 13px;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .income-tabs .month-items-arrow { font-size: 9px; }
+    .income-tabs .btn-month-items[aria-expanded="true"] {
+      background: #fde68a;
+      border-color: #f59e0b;
+    }
+  
+    /* ===== CÁC KHOẢN TRỪ BÊN CẠNH TỔNG TIỀN MÓN ===== */
+    .admin-income-row { justify-content: space-between; flex-wrap: nowrap; align-items: center; gap: 10px; }
+    .admin-income-main { flex-shrink: 0; }
+    .admin-income-deds { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; max-width: 190px; }
+    .ded-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .ded-chip b { font-weight: 800; }
+    .ded-wage { background: #ffedd5; color: #c2410c; }
+    .ded-chi { background: #fee2e2; color: #b91c1c; }
+    .ded-thu { background: #dcfce7; color: #15803d; }
+    .ded-chip.is-zero { background: rgba(255, 255, 255, 0.6); color: #9ca3af; }
+  
+    /* ===== GỌI MÓN: NGÀY KHÔNG ĐƯỢC THAO TÁC (nhân viên xem ngày khác) ===== */
+    .order-readonly-note {
+      margin: 6px 0 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .btn-qty-step:disabled, .qty-input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  
+    /* ===== NGÀY HÔM NAY / NGÀY ĐANG CHỌN: tông xanh chàm mát mắt thay cho màu nâu ===== */
+    .day-cell:hover:not(.empty) { border-color: #a5b4fc; }
+    .day-cell.today { border: 2px solid #818cf8; background: #f5f7ff; }
+    .day-cell.selected { background: #eef2ff; box-shadow: 0 0 0 2px #6366f1; }
+    .day-cell.today > div:first-child { color: #4f46e5; }
+
+    #calendarGrid .day-cell.selected,
+    #calendarGrid .day-cell.approved-sang.selected,
+    #calendarGrid .day-cell.approved-chieu.selected,
+    #calendarGrid .day-cell.approved-full.selected,
+    #calendarGrid .day-cell.locked-day.selected {
+      box-shadow: 0 0 0 2px #6366f1, 0 3px 10px rgba(99, 102, 241, 0.25);
+    }
+  
+    /* ===== NGÀY HÔM NAY: viền nhiều màu bao quanh (tĩnh, không chuyển động) ===== */
+    .day-cell.today { position: relative; overflow: visible; }
+    .day-cell.today::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 11px;
+      padding: 3px;
+      background: conic-gradient(#60a5fa, #a78bfa, #f472b6, #fbbf24, #34d399, #60a5fa);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      pointer-events: none;
+    }
+
+    /* ===== QUẢN LÝ CA: SỐ GIỜ LÀM ===== */
+    .hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .hours-cell { min-width: 0; }
+    .hours-cell.is-empty { visibility: hidden; }
+    .hours-title { font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; margin-bottom: 4px; }
+    .hours-stepper {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      padding: 4px; border: 1.5px solid #fcd34d; border-radius: 12px; background: #fffbeb;
+    }
+    .hours-stepper b { font-size: 14px; white-space: nowrap; color: var(--primary-dark); }
+    .hours-stepper .btn-qty-step { width: 36px; height: 36px; flex-shrink: 0; }
+    .hours-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+    .hours-inline .hours-stepper { min-width: 150px; }
+
+    .link-btn {
+      display: block; margin: 12px auto 0; background: none; border: none; cursor: pointer;
+      color: var(--primary-dark); font-size: 14px; font-weight: 700; text-decoration: underline; padding: 6px;
+    }
   </style>
 </head>
 <body>
@@ -980,6 +2229,29 @@
           <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." />
         </div>
         <button type="button" class="btn btn-primary" onclick="submitLogin()">Đăng nhập</button>
+        <button type="button" class="link-btn" onclick="switchAuthTab('password')">🔑 Đổi mật khẩu</button>
+      </div>
+
+      <!-- Khối Đổi mật khẩu -->
+      <div id="passwordForm" class="hidden">
+        <div class="form-group">
+          <label for="pwUser">Tên đăng nhập</label>
+          <input type="text" id="pwUser" placeholder="Tên đăng nhập" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="pwOld">Mật khẩu hiện tại</label>
+          <input type="password" id="pwOld" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password" />
+        </div>
+        <div class="form-group">
+          <label for="pwNew">Mật khẩu mới</label>
+          <input type="password" id="pwNew" placeholder="Ít nhất 4 ký tự" autocomplete="new-password" />
+        </div>
+        <div class="form-group">
+          <label for="pwConfirm">Nhập lại mật khẩu mới</label>
+          <input type="password" id="pwConfirm" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="submitChangePassword()">Lưu mật khẩu mới</button>
+        <button type="button" class="link-btn" onclick="switchAuthTab('login')">← Quay lại đăng nhập</button>
       </div>
 
       <!-- Khối Đăng ký -->
@@ -1010,17 +2282,68 @@
     <!-- MÀN HÌNH CHÍNH -->
     <div id="appScreen" class="hidden">
       <div class="topbar">
-        <div>
-          <h2>Bánh mỳ cô Mẩu</h2>
-          <small id="currentUserInfo"></small>
+        <div class="topbar-main">
+          <div>
+            <h2>Bánh mỳ cô Mẩu</h2>
+            <small id="currentUserInfo"></small>
+          </div>
+          <button type="button" class="btn-logout" onclick="logout()">Đăng xuất</button>
         </div>
-        <button type="button" class="btn-logout" onclick="logout()">Đăng xuất</button>
+
+        <!-- Mục điểm danh ca làm ẩn dưới Bánh mỳ cô Mẩu (hình chữ nhật dẹp dài, màu xám khi chưa điểm danh) -->
+        <div id="staffCheckinWrapper" class="checkin-slim-wrapper hidden">
+          <div id="staffCheckinSlimBar" class="checkin-slim-bar state-unmarked" onclick="toggleCheckinDrawer()" role="button" tabindex="0" aria-expanded="false">
+            <div class="checkin-slim-left">
+              <span class="checkin-hero-icon" aria-hidden="true">⏰</span>
+              <span>
+                <span class="checkin-hero-title">Điểm danh ca làm</span>
+                <span class="checkin-hero-sub">
+                  <span class="checkin-slim-dot"></span>
+                  <span id="checkinSlimText">Chưa điểm danh</span>
+                </span>
+              </span>
+            </div>
+            <span class="checkin-hero-cta"><span id="checkinCtaText">Bấm vào đây</span><span class="checkin-slim-arrow">▼</span></span>
+          </div>
+
+          <div id="staffCheckinDrawer" class="checkin-drawer-panel">
+            <div class="checkin-drawer-inner">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12px; font-weight:700; color:var(--text);">Chọn ca làm việc:</span>
+                <span id="checkinDateBadge" style="font-size:11.5px; color:var(--primary-dark); font-weight:700;"></span>
+              </div>
+              <div class="staff-checkin-grid">
+                <button type="button" id="btnStaffMorning" class="checkin-shift-btn state-none" onclick="toggleStaffShift('sang')">
+                  <div class="checkin-shift-top">
+                    <span>☀️ Ca sáng</span>
+                  </div>
+                  <div class="checkin-shift-status" id="statusStaffMorning">Chưa điểm danh</div>
+                </button>
+
+                <button type="button" id="btnStaffAfternoon" class="checkin-shift-btn state-none" onclick="toggleStaffShift('chieu')">
+                  <div class="checkin-shift-top">
+                    <span>🌤️ Ca chiều</span>
+                  </div>
+                  <div class="checkin-shift-status" id="statusStaffAfternoon">Chưa điểm danh</div>
+                </button>
+              </div>
+              <!-- Chỉ Quản lý ca: số giờ làm của từng ca đã điểm danh -->
+              <div id="managerHoursGrid" class="hours-grid hidden">
+                <div id="hoursCellSang" class="hours-cell"></div>
+                <div id="hoursCellChieu" class="hours-cell"></div>
+              </div>
+              <div id="staffCheckinNote" class="checkin-note">
+                Chọn ngày trên bảng công bên dưới rồi bấm vào Ca sáng hoặc Ca chiều để gửi điểm danh cho Admin duyệt.
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Trang cá nhân nhân viên (có lướt trái/phải đổi tháng) -->
+      <!-- Thù lao nhân viên (có animation lướt trái/phải đổi tháng) -->
       <div id="profileCard" class="card swipe-zone" data-swipe-month="true">
         <div class="card-title">
-          <span>Trang cá nhân</span>
+          <span id="profileTitle">Thù lao</span>
           <span id="profileApprovalBadge" style="font-size:12px; padding:4px 8px; border-radius:8px; background:#fef3c7; color:#92400e;">Chờ Admin duyệt điểm danh</span>
         </div>
         <div class="stats-grid">
@@ -1030,9 +2353,9 @@
             <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="myShiftBreakdown">0 sáng • 0 chiều</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Thu nhập ước tính</div>
+            <div class="stat-label"><span id="profileSecondLabel">Thù lao</span> (<span class="month-label-inline"></span>)</div>
             <div class="stat-val" id="myEstimatedIncome">0đ</div>
-            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Sáng +75k • Chiều +100k</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="profileSecondNote">Tính theo ca Admin đã duyệt</div>
           </div>
         </div>
         <div class="swipe-hint">← Lướt trái / phải để đổi tháng →</div>
@@ -1046,37 +2369,109 @@
         </div>
         <div class="admin-income-hero">
           <div class="stat-label">Tổng tiền các món bán được trong tháng</div>
-          <div class="admin-income-main" id="adminMonthFoodIncome">0đ</div>
+          <div class="admin-income-row">
+            <div class="admin-income-main" id="adminMonthFoodIncome">0đ</div>
+            <div class="admin-income-deds">
+              <div class="ded-chip ded-wage is-zero"><span>− Thù lao</span><b id="adminMonthWages">0đ</b></div>
+              <div class="ded-chip ded-chi is-zero"><span>− Chi phí</span><b id="adminMonthExpense">0đ</b></div>
+              <div class="ded-chip ded-thu hidden" id="adminMonthThuChip"><span>+ Thu</span><b id="adminMonthThu">0đ</b></div>
+            </div>
+          </div>
           <div class="admin-income-sub" id="adminMonthFoodMeta">0 món đã bán trong tháng</div>
+          <div class="admin-income-net" id="adminMonthNet"></div>
+        </div>
+        <div class="income-tabs">
+        <button type="button" id="btnMonthItems" class="btn-month-items" onclick="toggleMonthItems()" aria-expanded="false" aria-controls="monthItemsPanel">
+          <span id="btnMonthItemsText">🥖 Món bán</span>
+          <span class="month-items-arrow">▼</span>
+        </button>
+        <button type="button" id="btnWages" class="btn-month-items" onclick="toggleIncomePanel('wages')" aria-expanded="false" aria-controls="wagesPanel">
+          <span id="btnWagesText">👥 Thù lao</span>
+          <span class="month-items-arrow">▼</span>
+        </button>
+        <button type="button" id="btnCash" class="btn-month-items" onclick="toggleIncomePanel('cash')" aria-expanded="false" aria-controls="cashPanel">
+          <span id="btnCashText">💰 Thu chi</span>
+          <span class="month-items-arrow">▼</span>
+        </button>
+        </div>
+        <div id="monthItemsPanel" class="month-items-panel">
+          <div class="month-items-inner">
+            <div id="monthItemsList"></div>
+          </div>
+        </div>
+
+        <div id="wagesPanel" class="month-items-panel">
+          <div class="month-items-inner">
+            <div id="wagesList"></div>
+          </div>
+        </div>
+
+        <div id="cashPanel" class="month-items-panel">
+          <div class="month-items-inner">
+            <div class="cf-form">
+              <div class="cf-seg" role="group" aria-label="Loại khoản">
+                <button type="button" id="cfTypeChi" class="cf-seg-btn cf-chi active" onclick="setCashType('chi')">− Chi</button>
+                <button type="button" id="cfTypeThu" class="cf-seg-btn cf-thu" onclick="setCashType('thu')">+ Thu</button>
+              </div>
+              <input type="number" id="cfAmount" min="0" step="1000" inputmode="numeric" placeholder="Số tiền (đ)" aria-label="Số tiền" />
+              <input type="date" id="cfDate" aria-label="Ngày" />
+              <input type="text" id="cfNote" class="cf-note" maxlength="60" placeholder="Nội dung (vd: Mua bột, gas, thịt...)" aria-label="Nội dung" />
+              <button type="button" class="btn-approve cf-add" onclick="addCashEntry()">Thêm khoản</button>
+            </div>
+            <div id="cashSummary" class="cf-summary"></div>
+            <div id="cashList"></div>
+          </div>
         </div>
         <div class="swipe-hint">← Lướt trái / phải để đổi tháng →</div>
       </div>
 
-      <!-- Thanh 4 ô vuông chức năng dành riêng cho Admin -->
+      <!-- Thanh chức năng Admin: Chuông thông báo ở ngay đầu tiên bên trái + 4 ô quản lý -->
       <div id="adminTilesBar" class="admin-tile-grid hidden">
-        <button type="button" id="tileMenu" class="admin-tile-btn" onclick="toggleAdminSection('menu')" title="Quản lý thực đơn">
+        <button type="button" id="tileBell" class="admin-tile-btn" onclick="toggleAdminSection('bell', this)" title="Thông báo đăng ký & duyệt điểm danh">
+          <span class="admin-tile-badge hidden" id="tileBellBadge">0</span>
+          <span class="admin-tile-icon" id="adminBellIcon">🔔</span>
+          <span class="admin-tile-text">Thông báo</span>
+        </button>
+        <button type="button" id="tileMenu" class="admin-tile-btn" onclick="toggleAdminSection('menu', this)" title="Quản lý thực đơn">
           <span class="admin-tile-icon">🥖</span>
           <span class="admin-tile-text">Quản lý thực đơn</span>
         </button>
-        <button type="button" id="tileRegister" class="admin-tile-btn" onclick="toggleAdminSection('register')" title="Yêu cầu đăng ký">
-          <span class="admin-tile-badge" id="tilePendingBadge">0</span>
+        <button type="button" id="tileRegister" class="admin-tile-btn" onclick="toggleAdminSection('register', this)" title="Yêu cầu đăng ký">
+          <span class="admin-tile-badge hidden" id="tilePendingBadge">0</span>
           <span class="admin-tile-icon">📩</span>
           <span class="admin-tile-text">Yêu cầu đăng ký</span>
         </button>
-        <button type="button" id="tileLock" class="admin-tile-btn" onclick="toggleAdminSection('lock')" title="Khóa / Mở khóa điểm danh">
+        <button type="button" id="tileLock" class="admin-tile-btn" onclick="toggleAdminSection('lock', this)" title="Khóa / Mở khóa điểm danh">
           <span class="admin-tile-icon">🔒</span>
           <span class="admin-tile-text">Khóa / Mở ngày</span>
         </button>
-        <button type="button" id="tileStaff" class="admin-tile-btn" onclick="toggleAdminSection('staff')" title="Quản lý nhân viên">
+        <button type="button" id="tileStaff" class="admin-tile-btn" onclick="toggleAdminSection('staff', this)" title="Quản lý nhân viên">
           <span class="admin-tile-icon">👥</span>
           <span class="admin-tile-text">Quản lý nhân viên</span>
         </button>
       </div>
 
-      <!-- Quản lý thực đơn dành riêng cho Admin (ẩn mặc định, mở khi bấm ô vuông) -->
-      <div id="adminMenuCard" class="card hidden">
+      <!-- Hộp Chuông Thông Báo dành riêng cho Admin (có hiệu ứng lướt chuyển tab & duyệt nhanh) -->
+      <div id="adminBellCard" class="card admin-panel-anim hidden">
         <div class="card-title">
-          <span>Quản lý thực đơn (Chỉ Admin)</span>
+          <span>🔔 Trung tâm thông báo Admin</span>
+          <span id="bellTotalBadge" style="font-size:12px; color:var(--primary-dark); font-weight:700;">0 thông báo mới</span>
+        </div>
+        <div class="bell-tabs">
+          <button type="button" id="bellTabAll" class="bell-tab-btn active" onclick="switchBellFilter('all')">Tất cả</button>
+          <button type="button" id="bellTabShift" class="bell-tab-btn" onclick="switchBellFilter('shift')">Duyệt điểm danh</button>
+          <button type="button" id="bellTabReg" class="bell-tab-btn" onclick="switchBellFilter('reg')">Đăng ký mới</button>
+        </div>
+        <div id="bellFeedZone" class="bell-feed-zone">
+          <div id="adminBellList"></div>
+        </div>
+        <div class="swipe-hint">← Lướt trái / phải để chuyển mục thông báo →</div>
+      </div>
+
+      <!-- Quản lý thực đơn dành riêng cho Admin -->
+      <div id="adminMenuCard" class="card admin-panel-anim hidden">
+        <div class="card-title">
+          <span>Quản lý thực đơn</span>
           <span id="menuCountBadge" style="font-size:12px; color:var(--primary-dark);">0 món</span>
         </div>
         <div class="menu-admin-form">
@@ -1093,8 +2488,8 @@
         <div id="adminMenuList" class="menu-admin-list"></div>
       </div>
 
-      <!-- Hộp duyệt đăng ký dành riêng cho Admin (ẩn mặc định, mở khi bấm ô vuông) -->
-      <div id="adminCard" class="card hidden">
+      <!-- Hộp duyệt đăng ký dành riêng cho Admin -->
+      <div id="adminCard" class="card admin-panel-anim hidden">
         <div class="card-title">
           <span>Yêu cầu đăng ký gửi về Admin</span>
           <span id="pendingCountBadge" style="font-size:13px; color:var(--primary-dark);">0 chờ duyệt</span>
@@ -1102,35 +2497,28 @@
         <div id="pendingList"></div>
       </div>
 
-      <!-- Quản lý khóa/mở khóa điểm danh các ngày (ẩn mặc định, mở khi bấm ô vuông) -->
-      <div id="adminLockCard" class="card hidden">
+      <!-- Quản lý khóa/mở khóa điểm danh các ngày -->
+      <div id="adminLockCard" class="card admin-panel-anim hidden">
         <div class="card-title">
-          <span>Khóa / Mở khóa điểm danh các ngày</span>
+          <span>Khóa / Mở khóa điểm danh</span>
           <span id="lockStatusSummary" style="font-size:12px; color:var(--red); font-weight:700;"></span>
         </div>
         <div class="lock-bar">
           <div>Ngày đang chọn: <strong id="lockSelectedDateLabel"></strong></div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" id="btnToggleDayLock" class="btn-mini btn-lock" onclick="toggleDayLock(selectedKey)">Khóa ngày này</button>
-            <button type="button" class="btn-mini" onclick="lockEntireMonth(true)">Khóa cả tháng</button>
-            <button type="button" class="btn-mini" onclick="lockEntireMonth(false)">Mở cả tháng</button>
-          </div>
-        </div>
-        <div class="info-note">
-          Khi khóa một ngày, nhân viên không thể tự bấm điểm danh hay đổi ca trên ngày đó. Chỉ Admin mới mở khóa hoặc chỉnh sửa được.
+          <button type="button" id="btnToggleDayLock" class="btn-lock-toggle btn-lock" onclick="toggleDayLock(selectedKey)">Khóa</button>
         </div>
       </div>
 
-      <!-- Quản lý nhân viên dành riêng cho Admin (ẩn mặc định, mở khi bấm ô vuông) -->
-      <div id="adminStaffCard" class="card hidden">
+      <!-- Quản lý nhân viên dành riêng cho Admin -->
+      <div id="adminStaffCard" class="card admin-panel-anim hidden">
         <div class="card-title">
-          <span>Quản lý nhân viên (Chỉ Admin)</span>
+          <span>Quản lý nhân viên</span>
           <span style="font-size:12px; color:var(--muted);" id="staffManageDateLabel"></span>
         </div>
         <div id="adminStaffList"></div>
       </div>
 
-      <!-- Bảng công tháng (giữ nguyên cấu trúc + hỗ trợ lướt trái/phải đổi tháng) -->
+      <!-- Bảng công tháng (bấm vào ngày để xem/duyệt điểm danh + hỗ trợ lướt trái/phải đổi tháng) -->
       <div id="calendarCard" class="card swipe-zone" data-swipe-month="true">
         <div class="card-title">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -1145,7 +2533,12 @@
           <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
         </div>
         <div id="calendarGrid" class="calendar-grid"></div>
-        <div class="swipe-hint">← Lướt trái / phải để chuyển tháng →</div>
+        <div class="swipe-hint">← Lướt trái / phải đổi tháng • Bấm vào ngày để xem điểm danh →</div>
+      </div>
+
+      <!-- Danh sách điểm danh của ngày đang chọn: Admin duyệt ngay tại đây -->
+      <div id="dayApprovalCard" class="day-approval hidden">
+        <div id="dayApprovalList" class="day-approval-list"></div>
       </div>
     </div>
   </div>
@@ -1185,7 +2578,7 @@
     function loadMenuItems() {
       try {
         const parsed = JSON.parse(localStorage.getItem("banhmy_menu_v2") || "null");
-        if (!Array.isArray(parsed) || !parsed.length) {
+        if (!Array.isArray(parsed)) {
           return JSON.parse(JSON.stringify(DEFAULT_MENU));
         }
         return parsed.map((m, idx) => ({
@@ -1200,6 +2593,8 @@
     }
 
     let menuItems = loadMenuItems();
+    let editingMenuId = null; // món đang được Admin chỉnh sửa
+    let editingImage = null;  // ảnh mới đã chọn, chưa lưu
     localStorage.setItem("banhmy_menu_v2", JSON.stringify(menuItems));
 
     function saveMenuItems() {
@@ -1215,15 +2610,6 @@
         username: "admin",
         password: "admin123",
         role: "admin",
-        status: "approved",
-        adminBonusIncome: 0
-      },
-      {
-        name: "Cô Mẩu",
-        username: "comau",
-        password: "123456",
-        role: "staff",
-        roleLabel: "Nhân viên",
         status: "approved",
         adminBonusIncome: 0
       }
@@ -1266,9 +2652,55 @@
     localStorage.setItem("banhmy_users", JSON.stringify(users));
 
     let attendance = loadAttendance();
+
+    /* Gỡ tài khoản mẫu "Cô Mẩu" đã lưu sẵn trong trình duyệt (chỉ chạy một lần) */
+    if (!localStorage.getItem("banhmy_removed_comau")) {
+      users = users.filter(u => !(u.username === "comau" && u.name === "Cô Mẩu"));
+      localStorage.setItem("banhmy_users", JSON.stringify(users));
+      Object.values(attendance).forEach(day => {
+        if (day && day.staffShifts && day.staffShifts.comau) {
+          delete day.staffShifts.comau;
+          day.sang = false;
+          day.chieu = false;
+        }
+      });
+      localStorage.setItem("banhmy_attendance", JSON.stringify(attendance));
+      localStorage.setItem("banhmy_removed_comau", "1");
+    }
+
     let lockedDays = loadLockedDays();
     let currentUser = null;
-    let activeAdminSection = null; // "menu" | "register" | "lock" | "staff" | null
+    let activeAdminSection = null; // "bell" | "menu" | "register" | "lock" | "staff" | null
+    let currentBellFilter = "all"; // "all" | "shift" | "reg"
+    let isCheckinDrawerOpen = false;
+    let isMonthTransitioning = false;
+    let lastDayClickInfo = { key: "", time: 0 };
+
+    /* THU CHI: lưu các khoản thu / chi thêm của Admin (chi phí được trừ vào tổng tiền các món) */
+    const CASHFLOW_KEY = "banhmy_cashflow";
+    function loadCashflow() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CASHFLOW_KEY) || "[]");
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(e => e && typeof e.date === "string" && Number(e.amount) > 0 && (e.type === "thu" || e.type === "chi"));
+      } catch (err) {
+        return [];
+      }
+    }
+    let cashflow = loadCashflow();
+    let cashType = "chi";
+    function saveCashflow() {
+      localStorage.setItem(CASHFLOW_KEY, JSON.stringify(cashflow));
+    }
+    function calculateMonthCashflow(ym) {
+      let thu = 0, chi = 0;
+      cashflow.forEach(e => {
+        if (!e.date.startsWith(ym + "-")) return;
+        if (e.type === "thu") thu += Number(e.amount);
+        else chi += Number(e.amount);
+      });
+      return { thu, chi };
+    }
 
     const today = new Date();
     const todayKey = formatKey(today);
@@ -1314,20 +2746,139 @@
       return Boolean(currentUser && currentUser.role === "admin");
     }
 
+    /* QUẢN LÝ CA: quyền quản lý như Admin (trừ thẻ thu nhập tháng), tính giờ làm thay cho thù lao */
+    const MANAGER_LABEL = "Quản lý ca";
+    const DEFAULT_HOURS = 1;
+    const MAX_HOURS = 12;
+
+    function isShiftManager(user) {
+      return Boolean(user && user.role !== "admin" && user.roleLabel === MANAGER_LABEL);
+    }
+
+    function isManagerUsername(username) {
+      return isShiftManager(users.find(u => u.username === username));
+    }
+
+    function canManage() {
+      return isAdmin() || isShiftManager(currentUser);
+    }
+
+    function getShiftHours(username, key, caKey) {
+      const entry = ((attendance[key] || {}).staffShifts || {})[username];
+      return Number(entry && entry["gio_" + caKey]) || 0;
+    }
+
+    function changeShiftHours(username, key, caKey, delta) {
+      const entry = ((attendance[key] || {}).staffShifts || {})[username];
+      if (!entry || !entry[caKey] || entry[caKey] === "none") return;
+      entry["gio_" + caKey] = Math.min(MAX_HOURS, Math.max(0, getShiftHours(username, key, caKey) + delta));
+      saveAttendance();
+      updatePendingBadgeOnly();
+      renderProfileCard();
+      renderStaffCheckinCard();
+      renderCalendar();
+      renderDayDetail(selectedKey);
+    }
+
+    /* Quản lý ca tự chỉnh giờ ở mục điểm danh: chỉ khi ca còn chờ duyệt và ngày chưa khóa */
+    function stepMyHours(caKey, delta) {
+      if (!isShiftManager(currentUser) || isDayLocked(selectedKey)) return;
+      if (getUserDayShiftStates(currentUser.username, selectedKey)[caKey] !== "pending") return;
+      changeShiftHours(currentUser.username, selectedKey, caKey, delta);
+    }
+
+    /* Chỉnh giờ trong mục Quản lý nhân viên */
+    function adminStepHours(username, dateKey, caKey, delta) {
+      if (!canManage() || !isManagerUsername(username)) return;
+      changeShiftHours(username, dateKey, caKey, delta);
+    }
+
+    function hoursStepperHtml(hours, handler, disabled, label) {
+      return `
+        <div class="hours-stepper">
+          <button type="button" class="btn-qty-step" onclick="${handler}1)" ${disabled || hours >= MAX_HOURS ? "disabled" : ""} aria-label="Cộng 1 giờ ${label}">+</button>
+          <b>${hours} giờ</b>
+          <button type="button" class="btn-qty-step" onclick="${handler}-1)" ${disabled || hours <= 0 ? "disabled" : ""} aria-label="Trừ 1 giờ ${label}">−</button>
+        </div>`;
+    }
+
+    function renderManagerHours(states, locked) {
+      const grid = document.getElementById("managerHoursGrid");
+      const show = isShiftManager(currentUser) && (states.sang !== "none" || states.chieu !== "none");
+      grid.classList.toggle("hidden", !show);
+      [["sang", "hoursCellSang", "ca sáng"], ["chieu", "hoursCellChieu", "ca chiều"]].forEach(([caKey, id, label]) => {
+        const cell = document.getElementById(id);
+        const empty = !show || states[caKey] === "none";
+        cell.classList.toggle("is-empty", empty);
+        cell.innerHTML = empty ? "" : `<div class="hours-title">Số giờ làm ${label}</div>` +
+          hoursStepperHtml(getShiftHours(currentUser.username, selectedKey, caKey), `stepMyHours('${caKey}', `, locked || states[caKey] !== "pending", label);
+      });
+    }
+
     function isDayLocked(key) {
       return Boolean(lockedDays[key]);
     }
 
-    /* Chuyển tháng bằng cách lướt trái/phải */
+    /* Mở / đóng thanh điểm danh ẩn hình chữ nhật dẹp dài dưới Bánh mỳ cô Mẩu */
+    function toggleCheckinDrawer(forceOpen) {
+      const bar = document.getElementById("staffCheckinSlimBar");
+      const drawer = document.getElementById("staffCheckinDrawer");
+      if (!bar || !drawer) return;
+
+      isCheckinDrawerOpen = typeof forceOpen === "boolean" ? forceOpen : !isCheckinDrawerOpen;
+      bar.classList.toggle("expanded", isCheckinDrawerOpen);
+      bar.setAttribute("aria-expanded", String(isCheckinDrawerOpen));
+      drawer.classList.toggle("open", isCheckinDrawerOpen);
+    }
+
+    /* Chuyển tháng kèm hiệu ứng trượt ngang mượt mà khi lướt trái/phải */
     function shiftMonthBy(deltaMonths) {
+      if (isMonthTransitioning) return;
       const picker = document.getElementById("monthPicker");
       if (!picker) return;
-      const baseVal = picker.value || todayKey.slice(0, 7);
-      const [y, m] = baseVal.split("-").map(Number);
-      const targetDate = new Date(y, (m - 1) + deltaMonths, 1);
-      const nextYm = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, "0")}`;
-      picker.value = nextYm;
-      renderCalendar();
+
+      const zones = Array.from(document.querySelectorAll('[data-swipe-month="true"]')).filter(
+        el => !el.classList.contains("hidden")
+      );
+
+      const applyMonthChange = () => {
+        const baseVal = picker.value || todayKey.slice(0, 7);
+        const [y, m] = baseVal.split("-").map(Number);
+        const targetDate = new Date(y, (m - 1) + deltaMonths, 1);
+        const nextYm = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, "0")}`;
+        picker.value = nextYm;
+        renderCalendar();
+
+        const inClass = deltaMonths > 0 ? "slide-in-next" : "slide-in-prev";
+        zones.forEach(z => {
+          z.classList.remove("slide-out-left", "slide-out-right", "slide-in-next", "slide-in-prev", "live-dragging");
+          z.style.transform = "";
+          z.style.opacity = "";
+          void z.offsetWidth;
+          z.classList.add(inClass);
+          setTimeout(() => {
+            z.classList.remove(inClass);
+          }, 400);
+        });
+        isMonthTransitioning = false;
+      };
+
+      if (!zones.length) {
+        applyMonthChange();
+        return;
+      }
+
+      isMonthTransitioning = true;
+      const outClass = deltaMonths > 0 ? "slide-out-left" : "slide-out-right";
+      zones.forEach(z => {
+        z.classList.remove("live-dragging", "slide-in-next", "slide-in-prev");
+        z.style.transform = "";
+        z.style.opacity = "";
+        void z.offsetWidth;
+        z.classList.add(outClass);
+      });
+
+      setTimeout(applyMonthChange, 180);
     }
 
     function initMonthSwipeGestures() {
@@ -1343,28 +2894,51 @@
         let mouseDownY = 0;
         let trackingMouse = false;
 
+        const resetDragVisual = () => {
+          zone.classList.remove("live-dragging");
+          zone.style.transform = "";
+          zone.style.opacity = "";
+        };
+
         zone.addEventListener("touchstart", (e) => {
-          if (!e.touches || e.touches.length !== 1) return;
+          if (isMonthTransitioning || !e.touches || e.touches.length !== 1) return;
           startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
           trackingTouch = true;
+        }, { passive: true });
+
+        zone.addEventListener("touchmove", (e) => {
+          if (!trackingTouch || isMonthTransitioning || !e.touches || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            const clamped = Math.max(-54, Math.min(54, dx * 0.4));
+            zone.classList.add("live-dragging");
+            zone.style.transform = `translateX(${clamped}px) scale(${1 - Math.abs(clamped) / 1400})`;
+            zone.style.opacity = String(Math.max(0.68, 1 - Math.abs(clamped) / 150));
+          }
         }, { passive: true });
 
         zone.addEventListener("touchend", (e) => {
           if (!trackingTouch) return;
           trackingTouch = false;
           const touch = e.changedTouches && e.changedTouches[0];
-          if (!touch) return;
+          if (!touch) {
+            resetDragVisual();
+            return;
+          }
           const dx = touch.clientX - startX;
           const dy = touch.clientY - startY;
-          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-            // Lướt sang trái (dx < 0) -> tháng sau (+1); lướt sang phải (dx > 0) -> tháng trước (-1)
+          resetDragVisual();
+          if (!isMonthTransitioning && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
             shiftMonthBy(dx < 0 ? 1 : -1);
           }
         }, { passive: true });
 
+        zone.addEventListener("touchcancel", resetDragVisual, { passive: true });
+
         zone.addEventListener("mousedown", (e) => {
-          if (e.button !== 0) return;
+          if (isMonthTransitioning || e.button !== 0) return;
           const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
           if (["input", "button", "select", "label"].includes(tag)) return;
           mouseDownX = e.clientX;
@@ -1372,30 +2946,52 @@
           trackingMouse = true;
         });
 
+        zone.addEventListener("mousemove", (e) => {
+          if (!trackingMouse || isMonthTransitioning) return;
+          const dx = e.clientX - mouseDownX;
+          const dy = e.clientY - mouseDownY;
+          if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            const clamped = Math.max(-54, Math.min(54, dx * 0.36));
+            zone.classList.add("live-dragging");
+            zone.style.transform = `translateX(${clamped}px) scale(${1 - Math.abs(clamped) / 1400})`;
+            zone.style.opacity = String(Math.max(0.7, 1 - Math.abs(clamped) / 160));
+          }
+        });
+
         zone.addEventListener("mouseup", (e) => {
           if (!trackingMouse) return;
           trackingMouse = false;
           const dx = e.clientX - mouseDownX;
           const dy = e.clientY - mouseDownY;
-          if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          resetDragVisual();
+          if (!isMonthTransitioning && Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.35) {
             shiftMonthBy(dx < 0 ? 1 : -1);
           }
         });
 
         zone.addEventListener("mouseleave", () => {
           trackingMouse = false;
+          resetDragVisual();
         });
       });
     }
 
-    function toggleAdminSection(sectionName) {
-      if (!isAdmin()) return;
+    /* Hiệu ứng ấn nút Admin & mở/đóng card chức năng */
+    function toggleAdminSection(sectionName, btnEl) {
+      if (!canManage()) return;
+      if (btnEl) {
+        btnEl.classList.remove("tile-pressed");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("tile-pressed");
+        setTimeout(() => btnEl.classList.remove("tile-pressed"), 360);
+      }
       activeAdminSection = (activeAdminSection === sectionName) ? null : sectionName;
       syncAdminSectionsVisibility();
     }
 
     function syncAdminSectionsVisibility() {
       const map = [
+        { key: "bell", cardId: "adminBellCard", tileId: "tileBell", renderFn: renderAdminBellPanel },
         { key: "menu", cardId: "adminMenuCard", tileId: "tileMenu", renderFn: renderAdminMenuPanel },
         { key: "register", cardId: "adminCard", tileId: "tileRegister", renderFn: renderPendingUsers },
         { key: "lock", cardId: "adminLockCard", tileId: "tileLock", renderFn: renderAdminLockPanel },
@@ -1405,13 +3001,194 @@
       map.forEach(item => {
         const card = document.getElementById(item.cardId);
         const tile = document.getElementById(item.tileId);
-        const isOpen = isAdmin() && activeAdminSection === item.key;
-        if (card) card.classList.toggle("hidden", !isOpen);
+        const isOpen = canManage() && activeAdminSection === item.key;
+        if (card) {
+          const wasHidden = card.classList.contains("hidden");
+          card.classList.toggle("hidden", !isOpen);
+          if (isOpen && wasHidden) {
+            card.classList.remove("admin-panel-anim");
+            void card.offsetWidth;
+            card.classList.add("admin-panel-anim");
+          }
+        }
         if (tile) tile.classList.toggle("active", isOpen);
         if (isOpen && typeof item.renderFn === "function") {
           item.renderFn();
         }
       });
+    }
+
+    /* Lọc & hiệu ứng lướt trong Chuông thông báo Admin */
+    function switchBellFilter(filterKey, swipeDir) {
+      currentBellFilter = filterKey;
+      ["all", "shift", "reg"].forEach(k => {
+        const btn = document.getElementById(
+          k === "all" ? "bellTabAll" : (k === "shift" ? "bellTabShift" : "bellTabReg")
+        );
+        if (btn) btn.classList.toggle("active", k === filterKey);
+      });
+
+      const feed = document.getElementById("bellFeedZone");
+      if (feed) {
+        feed.classList.remove("feed-slide-left", "feed-slide-right");
+        void feed.offsetWidth;
+        feed.classList.add(swipeDir === "right" ? "feed-slide-right" : "feed-slide-left");
+      }
+      renderAdminBellPanel();
+    }
+
+    function initBellFeedSwipe() {
+      const feed = document.getElementById("bellFeedZone");
+      if (!feed || feed.dataset.bellSwipeBound === "1") return;
+      feed.dataset.bellSwipeBound = "1";
+
+      const order = ["all", "shift", "reg"];
+      let sx = 0;
+      let sy = 0;
+      let tracking = false;
+
+      feed.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      feed.addEventListener("touchend", (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          const curIdx = order.indexOf(currentBellFilter);
+          if (dx < 0) {
+            const nextIdx = (curIdx + 1) % order.length;
+            switchBellFilter(order[nextIdx], "left");
+          } else {
+            const prevIdx = (curIdx - 1 + order.length) % order.length;
+            switchBellFilter(order[prevIdx], "right");
+          }
+        }
+      }, { passive: true });
+    }
+
+    function getPendingShiftRequests() {
+      users = loadUsers();
+      const list = [];
+      const sortedKeys = Object.keys(attendance).sort().reverse();
+      sortedKeys.forEach(dateKey => {
+        const rec = attendance[dateKey] || {};
+        const staffShifts = rec.staffShifts || {};
+        Object.keys(staffShifts).forEach(uname => {
+          const st = staffShifts[uname];
+          if (!st || typeof st !== "object") return;
+          const displayName = getDisplayNameByUsername(uname);
+          if (st.sang === "pending") {
+            list.push({
+              username: uname,
+              name: displayName,
+              dateKey,
+              caKey: "sang",
+              caLabel: isManagerUsername(uname) ? `Ca sáng (${getShiftHours(uname, dateKey, "sang")} giờ)` : "Ca sáng (+75k)"
+            });
+          }
+          if (st.chieu === "pending") {
+            list.push({
+              username: uname,
+              name: displayName,
+              dateKey,
+              caKey: "chieu",
+              caLabel: isManagerUsername(uname) ? `Ca chiều (${getShiftHours(uname, dateKey, "chieu")} giờ)` : "Ca chiều (+100k)"
+            });
+          }
+        });
+      });
+      return list;
+    }
+
+    function renderAdminBellPanel() {
+      if (!canManage()) return;
+      users = loadUsers();
+      const pendingUsers = users.filter(u => u.status === "pending");
+      const pendingShifts = getPendingShiftRequests();
+      const totalNotifs = pendingUsers.length + pendingShifts.length;
+
+      updatePendingBadgeOnly();
+      const badgeEl = document.getElementById("bellTotalBadge");
+      if (badgeEl) {
+        badgeEl.textContent = `${totalNotifs} thông báo mới`;
+      }
+
+      const listEl = document.getElementById("adminBellList");
+      if (!listEl) return;
+
+      const showReg = currentBellFilter === "all" || currentBellFilter === "reg";
+      const showShift = currentBellFilter === "all" || currentBellFilter === "shift";
+
+      let html = "";
+
+      if (showShift && pendingShifts.length > 0) {
+        html += pendingShifts.map(item => `
+          <div class="notif-item notif-checkin">
+            <span class="notif-tag tag-shift">⏰ Yêu cầu duyệt điểm danh</span>
+            <div><b>${item.name}</b> (@${item.username}) xin duyệt <b>${item.caLabel}</b></div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">Ngày làm việc: <b>${formatDisplay(item.dateKey)}</b></div>
+            <div class="pending-actions">
+              <button type="button" class="btn-approve" onclick="adminApproveShiftFromBell('${item.username}', '${item.dateKey}', '${item.caKey}')">Duyệt điểm danh</button>
+              <button type="button" class="btn-reject" onclick="adminRejectShiftFromBell('${item.username}', '${item.dateKey}', '${item.caKey}')">Từ chối</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      if (showReg && pendingUsers.length > 0) {
+        html += pendingUsers.map(u => `
+          <div class="notif-item">
+            <span class="notif-tag tag-reg">📩 Yêu cầu đăng ký tài khoản</span>
+            <div><b>${u.name}</b> — Tài khoản: <b>${u.username}</b></div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">Vai trò: ${u.roleLabel || "Nhân viên"} • Gửi lúc: ${u.createdAt || ""}</div>
+            <div class="pending-actions">
+              <button type="button" class="btn-approve" onclick="decideUser('${u.username}', 'approved')">Duyệt tài khoản</button>
+              <button type="button" class="btn-reject" onclick="decideUser('${u.username}', 'rejected')">Từ chối</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      if (!html) {
+        html = `<div style="color:var(--muted); font-size:13.5px; text-align:center; padding:12px 4px;">Không có thông báo chờ duyệt nào trong mục này.</div>`;
+      }
+
+      listEl.innerHTML = html;
+      initBellFeedSwipe();
+    }
+
+    function adminApproveShiftFromBell(username, dateKey, caKey) {
+      if (!canManage()) return;
+      setUserDayShiftState(username, dateKey, caKey, "approved");
+      saveAttendance();
+      updatePendingBadgeOnly();
+      renderAdminBellPanel();
+      if (activeAdminSection === "staff") renderAdminStaffPanel();
+      renderProfileCard();
+      renderStaffCheckinCard();
+      renderCalendar();
+      renderDayDetail(selectedKey);
+    }
+
+    function adminRejectShiftFromBell(username, dateKey, caKey) {
+      if (!canManage()) return;
+      setUserDayShiftState(username, dateKey, caKey, "none");
+      saveAttendance();
+      updatePendingBadgeOnly();
+      renderAdminBellPanel();
+      if (activeAdminSection === "staff") renderAdminStaffPanel();
+      renderProfileCard();
+      renderStaffCheckinCard();
+      renderCalendar();
+      renderDayDetail(selectedKey);
     }
 
     function openOrderDrawer() {
@@ -1467,8 +3244,8 @@
         const st = staffShifts[uname];
         if (!st || typeof st !== "object") return;
         const displayName = getDisplayNameByUsername(uname);
-        if (st.sang === "approved") sangList.push(displayName);
-        if (st.chieu === "approved") chieuList.push(displayName);
+        if (st.sang === "approved") sangList.push(displayName + (isManagerUsername(uname) ? ` • ${getShiftHours(uname, key, "sang")} giờ` : ""));
+        if (st.chieu === "approved") chieuList.push(displayName + (isManagerUsername(uname) ? ` • ${getShiftHours(uname, key, "chieu")} giờ` : ""));
       });
 
       return { sangList, chieuList };
@@ -1529,13 +3306,24 @@
       const { sangList, chieuList } = getApprovedStaffInDay(key);
       const totalApprovedCount = sangList.length + chieuList.length;
 
-      const sangHtml = sangList.length
-        ? sangList.map(name => `<span class="approved-staff-chip morning">${name} ✓</span>`).join("")
-        : `<span class="attendance-empty-text">Chưa có nhân viên được Admin duyệt</span>`;
+      /* Nhân viên đã điểm danh nhưng chưa được duyệt: Admin bấm vào tên để duyệt ngay */
+      const pendingChips = (caKey) => {
+        const staffShifts = (attendance[key] || {}).staffShifts || {};
+        return Object.keys(staffShifts)
+          .filter(uname => staffShifts[uname] && staffShifts[uname][caKey] === "pending")
+          .map(uname => canManage()
+            ? `<button type="button" class="pending-staff-chip" onclick="adminApproveShiftFromBell('${uname}', '${key}', '${caKey}')">${getDisplayNameByUsername(uname)} • Bấm để duyệt</button>`
+            : `<span class="pending-staff-chip">${getDisplayNameByUsername(uname)} • Chờ duyệt</span>`)
+          .join("");
+      };
 
-      const chieuHtml = chieuList.length
-        ? chieuList.map(name => `<span class="approved-staff-chip afternoon">${name} ✓</span>`).join("")
-        : `<span class="attendance-empty-text">Chưa có nhân viên được Admin duyệt</span>`;
+      const buildShiftHtml = (approvedList, caKey, chipClass) => {
+        const html = approvedList.map(name => `<span class="approved-staff-chip ${chipClass}">${name} ✓</span>`).join("") + pendingChips(caKey);
+        return html || `<span class="attendance-empty-text">Chưa có nhân viên điểm danh</span>`;
+      };
+
+      const sangHtml = buildShiftHtml(sangList, "sang", "morning");
+      const chieuHtml = buildShiftHtml(chieuList, "chieu", "afternoon");
 
       attBox.innerHTML = `
         <div class="day-attendance-title">
@@ -1589,6 +3377,10 @@
       document.getElementById("tabRegister").classList.toggle("active", tab === "register");
       document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
       document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+      document.getElementById("passwordForm").classList.toggle("hidden", tab !== "password");
+      document.querySelector(".switch-auth").classList.toggle("hidden", tab === "password");
+      ["pwOld", "pwNew", "pwConfirm"].forEach(id => document.getElementById(id).value = "");
+      if (tab === "password") document.getElementById("pwUser").value = document.getElementById("loginUser").value.trim();
     }
 
     function submitLogin() {
@@ -1614,6 +3406,37 @@
       currentUser = found;
       localStorage.setItem("banhmy_session", found.username);
       openApp();
+    }
+
+    function submitChangePassword() {
+      users = loadUsers();
+      const val = id => document.getElementById(id).value.trim();
+      const username = val("pwUser");
+      const oldPass = val("pwOld");
+      const newPass = val("pwNew");
+      const err = document.getElementById("authError");
+      const ok = document.getElementById("authSuccess");
+      err.style.display = "none";
+      ok.style.display = "none";
+      const fail = text => {
+        err.textContent = text;
+        err.style.display = "block";
+      };
+
+      if (!username || !oldPass || !newPass || !val("pwConfirm")) return fail("Vui lòng nhập đầy đủ các ô.");
+      const found = users.find(u => u.username === username && u.password === oldPass);
+      if (!found) return fail("Sai tên đăng nhập hoặc mật khẩu hiện tại.");
+      if (newPass.length < 4) return fail("Mật khẩu mới cần ít nhất 4 ký tự.");
+      if (newPass === oldPass) return fail("Mật khẩu mới phải khác mật khẩu hiện tại.");
+      if (newPass !== val("pwConfirm")) return fail("Hai lần nhập mật khẩu mới không khớp.");
+
+      found.password = newPass;
+      saveUsers();
+      switchAuthTab("login");
+      document.getElementById("loginUser").value = username;
+      document.getElementById("loginPass").value = "";
+      ok.textContent = "Đổi mật khẩu thành công! Hãy đăng nhập bằng mật khẩu mới.";
+      ok.style.display = "block";
     }
 
     function submitRegister() {
@@ -1663,6 +3486,10 @@
     function logout() {
       currentUser = null;
       activeAdminSection = null;
+      editingMenuId = null;
+      editingImage = null;
+      isCheckinDrawerOpen = false;
+      toggleMonthItems(false);
       localStorage.removeItem("banhmy_session");
       closeOrderDrawer();
       document.getElementById("orderDrawerToggle").classList.add("hidden");
@@ -1694,41 +3521,158 @@
       }
 
       const profileCard = document.getElementById("profileCard");
+      const staffCheckinWrapper = document.getElementById("staffCheckinWrapper");
       const adminIncomeCard = document.getElementById("adminIncomeCard");
       const adminTilesBar = document.getElementById("adminTilesBar");
 
-      if (isAdmin()) {
-        profileCard.classList.add("hidden");
-        adminIncomeCard.classList.remove("hidden");
-        adminTilesBar.classList.remove("hidden");
-        updatePendingBadgeOnly();
-        syncAdminSectionsVisibility();
-      } else {
-        profileCard.classList.remove("hidden");
-        adminIncomeCard.classList.add("hidden");
-        adminTilesBar.classList.add("hidden");
-        activeAdminSection = null;
-        syncAdminSectionsVisibility();
-      }
+      /* Điểm danh & giờ làm / thù lao: mọi tài khoản trừ Admin. Thu nhập tháng: chỉ Admin. Công cụ quản lý: Admin và Quản lý ca */
+      profileCard.classList.toggle("hidden", isAdmin());
+      staffCheckinWrapper.classList.toggle("hidden", isAdmin());
+      adminIncomeCard.classList.toggle("hidden", !isAdmin());
+      adminTilesBar.classList.toggle("hidden", !canManage());
+      if (!canManage()) activeAdminSection = null;
+      updatePendingBadgeOnly();
+      syncAdminSectionsVisibility();
 
       initMonthSwipeGestures();
       renderProfileCard();
+      renderStaffCheckinCard();
       renderAdminMonthIncome();
       renderCalendar();
       renderDayDetail(selectedKey);
     }
 
+    /* Giao diện & thao tác thanh điểm danh ẩn hình chữ nhật dẹp dài dưới Bánh mỳ cô Mẩu */
+    function renderStaffCheckinCard() {
+      const wrapper = document.getElementById("staffCheckinWrapper");
+      const slimBar = document.getElementById("staffCheckinSlimBar");
+      const slimText = document.getElementById("checkinSlimText");
+      if (!wrapper || !slimBar || !slimText) return;
+
+      if (!currentUser || isAdmin()) {
+        wrapper.classList.add("hidden");
+        return;
+      }
+
+      wrapper.classList.remove("hidden");
+      document.getElementById("checkinDateBadge").textContent = `Ngày ${formatDisplay(selectedKey)}`;
+
+      const locked = isDayLocked(selectedKey);
+      const states = getUserDayShiftStates(currentUser.username, selectedKey);
+
+      slimBar.classList.remove("state-unmarked", "state-pending", "state-approved", "state-locked");
+
+      const hasApproved = states.sang === "approved" || states.chieu === "approved";
+      const hasPending = states.sang === "pending" || states.chieu === "pending";
+
+      if (locked && !hasApproved && !hasPending) {
+        slimBar.classList.add("state-locked");
+        slimText.textContent = `🔒 Ngày ${formatShortDisplay(selectedKey)} • Đã khóa`;
+      } else if (hasApproved && !hasPending) {
+        const parts = [];
+        if (states.sang === "approved") parts.push("Sáng ✓");
+        if (states.chieu === "approved") parts.push("Chiều ✓");
+        slimBar.classList.add("state-approved");
+        slimText.textContent = `Ngày ${formatShortDisplay(selectedKey)}: ${parts.join(", ")}`;
+      } else if (hasPending) {
+        const parts = [];
+        if (states.sang === "pending") parts.push("Sáng (chờ duyệt)");
+        else if (states.sang === "approved") parts.push("Sáng ✓");
+        if (states.chieu === "pending") parts.push("Chiều (chờ duyệt)");
+        else if (states.chieu === "approved") parts.push("Chiều ✓");
+        slimBar.classList.add("state-pending");
+        slimText.textContent = `Ngày ${formatShortDisplay(selectedKey)}: ${parts.join(", ")}`;
+      } else {
+        slimBar.classList.add("state-unmarked");
+        slimText.textContent = `Ngày ${formatShortDisplay(selectedKey)} • Chưa điểm danh`;
+      }
+
+      document.getElementById("checkinCtaText").textContent =
+        slimBar.classList.contains("state-unmarked") ? "Bấm vào đây" : "Xem ca";
+
+      const applyBtnState = (btnId, statusId, stateVal) => {
+        const btn = document.getElementById(btnId);
+        const stEl = document.getElementById(statusId);
+        if (!btn || !stEl) return;
+
+        btn.classList.remove("state-none", "state-pending", "state-approved");
+        if (stateVal === "approved") {
+          btn.classList.add("state-approved");
+          stEl.textContent = "Đã duyệt ✓";
+          btn.disabled = true;
+        } else if (stateVal === "pending") {
+          btn.classList.add("state-pending");
+          stEl.textContent = locked ? "Chờ Admin duyệt" : "Chờ duyệt (bấm để hủy)";
+          btn.disabled = locked;
+        } else {
+          btn.classList.add("state-none");
+          stEl.textContent = locked ? "Đã khóa điểm danh" : "Bấm để điểm danh";
+          btn.disabled = locked;
+        }
+      };
+
+      applyBtnState("btnStaffMorning", "statusStaffMorning", states.sang);
+      applyBtnState("btnStaffAfternoon", "statusStaffAfternoon", states.chieu);
+      renderManagerHours(states, locked);
+
+      const noteEl = document.getElementById("staffCheckinNote");
+      if (locked) {
+        noteEl.className = "checkin-note locked";
+        noteEl.textContent = `🔒 Ngày ${formatDisplay(selectedKey)} đã bị Admin khóa điểm danh.`;
+      } else {
+        noteEl.className = "checkin-note";
+        noteEl.textContent = "Chọn ngày trên bảng công bên dưới rồi bấm Ca sáng hoặc Ca chiều để gửi điểm danh cho Admin duyệt.";
+      }
+    }
+
+    function toggleStaffShift(caKey) {
+      if (!currentUser || isAdmin()) return;
+      if (isDayLocked(selectedKey)) {
+        alert(`Ngày ${formatDisplay(selectedKey)} đã bị Admin khóa điểm danh.`);
+        return;
+      }
+
+      const states = getUserDayShiftStates(currentUser.username, selectedKey);
+      const curState = states[caKey];
+
+      if (curState === "approved") {
+        return;
+      }
+
+      const nextState = (curState === "pending") ? "none" : "pending";
+      setUserDayShiftState(currentUser.username, selectedKey, caKey, nextState);
+      saveAttendance();
+
+      renderStaffCheckinCard();
+      renderProfileCard();
+      renderCalendar();
+      renderDayAttendanceOnly(selectedKey);
+    }
+
     function updatePendingBadgeOnly() {
       users = loadUsers();
-      const pendingCount = users.filter(u => u.status === "pending").length;
+      const pendingRegCount = users.filter(u => u.status === "pending").length;
+      const pendingShiftCount = getPendingShiftRequests().length;
+      const totalNotifs = pendingRegCount + pendingShiftCount;
+
+      const bellBadge = document.getElementById("tileBellBadge");
+      const bellIcon = document.getElementById("adminBellIcon");
+      if (bellBadge) {
+        bellBadge.textContent = String(totalNotifs);
+        bellBadge.classList.toggle("hidden", totalNotifs === 0);
+      }
+      if (bellIcon) {
+        bellIcon.classList.toggle("bell-ringing", totalNotifs > 0);
+      }
+
       const tileBadge = document.getElementById("tilePendingBadge");
       if (tileBadge) {
-        tileBadge.textContent = String(pendingCount);
-        tileBadge.classList.toggle("hidden", pendingCount === 0);
+        tileBadge.textContent = String(pendingRegCount);
+        tileBadge.classList.toggle("hidden", pendingRegCount === 0);
       }
       const countBadge = document.getElementById("pendingCountBadge");
       if (countBadge) {
-        countBadge.textContent = `${pendingCount} chờ duyệt`;
+        countBadge.textContent = `${pendingRegCount} chờ duyệt`;
       }
     }
 
@@ -1744,12 +3688,264 @@
       const amountEl = document.getElementById("adminMonthFoodIncome");
       if (amountEl) amountEl.textContent = formatMoney(totalAmount);
 
+      /* Giữ nguyên tổng tiền các món; bên cạnh trừ thù lao nhân viên và chi phí (khoản thu cộng thêm), bên dưới là số còn lại */
+      const cf = calculateMonthCashflow(ym);
+      const wages = calculateMonthWages(ym);
+      const setChip = (id, value) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = formatMoney(value);
+        if (el.parentElement) el.parentElement.classList.toggle("is-zero", value === 0);
+      };
+      setChip("adminMonthWages", wages);
+      setChip("adminMonthExpense", cf.chi);
+      setChip("adminMonthThu", cf.thu);
+      const thuChip = document.getElementById("adminMonthThuChip");
+      if (thuChip) thuChip.classList.toggle("hidden", cf.thu === 0);
+
+      const netEl = document.getElementById("adminMonthNet");
+      if (netEl) {
+        const net = totalAmount + cf.thu - cf.chi - wages;
+        netEl.textContent = `Còn lại sau trừ thù lao & chi phí: ${formatMoney(net)}`;
+        netEl.classList.toggle("is-negative", net < 0);
+      }
+
       const metaEl = document.getElementById("adminMonthFoodMeta");
       if (metaEl) metaEl.textContent = `${totalQty} món đã bán trong tháng ${formatMonthLabel(ym)}`;
+
+      renderMonthItems(ym);
+      renderAdminWagesPanel(ym);
+      renderCashflowPanel(ym);
     }
 
-    function renderAdminMenuPanel() {
+    /* Danh sách món đã bán trong tháng, xếp theo số lượng nhiều nhất */
+    function renderMonthItems(ym) {
+      const listEl = document.getElementById("monthItemsList");
+      if (!listEl) return;
+
+      const totals = {};
+      Object.keys(attendance).forEach(dateKey => {
+        if (!dateKey.startsWith(ym + "-")) return;
+        calculateDayFoodSummary(dateKey).lines.forEach(line => {
+          if (!totals[line.name]) totals[line.name] = { name: line.name, qty: 0, amount: 0 };
+          totals[line.name].qty += line.qty;
+          totals[line.name].amount += line.lineAmount;
+        });
+      });
+
+      const rows = Object.values(totals).sort((a, b) => b.qty - a.qty || b.amount - a.amount);
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="month-item-empty">Chưa bán món nào trong tháng ${formatMonthLabel(ym)}.</div>`;
+        return;
+      }
+
+      const maxQty = rows[0].qty;
+      listEl.innerHTML = rows.map((row, i) => `
+        <div class="month-item-row" style="--i:${i}">
+          <div class="month-item-top">
+            <span class="month-item-name">${i + 1}. ${escapeAttr(row.name)}</span>
+            <span class="month-item-amount">${formatMoney(row.amount)}</span>
+          </div>
+          <div class="month-item-bottom">
+            <div class="month-item-track"><div class="month-item-bar" style="width:${Math.round(row.qty / maxQty * 100)}%"></div></div>
+            <span class="month-item-qty">${row.qty} món</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* Ba mục mở rộng trong thẻ thu nhập: món bán / thù lao nhân viên / thu chi (mở một mục thì các mục kia tự gập lại) */
+    const INCOME_PANELS = {
+      items: { btn: "btnMonthItems", panel: "monthItemsPanel", text: "btnMonthItemsText", label: "🥖 Món bán" },
+      wages: { btn: "btnWages", panel: "wagesPanel", text: "btnWagesText", label: "👥 Thù lao" },
+      cash: { btn: "btnCash", panel: "cashPanel", text: "btnCashText", label: "💰 Thu chi" }
+    };
+
+    function toggleIncomePanel(name, forceOpen) {
+      Object.keys(INCOME_PANELS).forEach(k => {
+        const c = INCOME_PANELS[k];
+        const btn = document.getElementById(c.btn);
+        const panel = document.getElementById(c.panel);
+        if (!btn || !panel) return;
+        const isTarget = k === name;
+        const open = isTarget
+          ? (typeof forceOpen === "boolean" ? forceOpen : !panel.classList.contains("open"))
+          : false;
+        panel.classList.toggle("open", open);
+        panel.classList.remove("animate");
+        if (open) {
+          void panel.offsetWidth;
+          panel.classList.add("animate");
+          /* Chỉ chạy hiệu ứng lúc mở, không chạy lại khi số liệu cập nhật */
+          clearTimeout(panel.animTimer);
+          panel.animTimer = setTimeout(() => panel.classList.remove("animate"), 1600);
+        }
+        btn.setAttribute("aria-expanded", String(open));
+        document.getElementById(c.text).textContent = c.label;
+      });
+    }
+
+    function toggleMonthItems(forceOpen) {
+      if (forceOpen === false) {
+        Object.keys(INCOME_PANELS).forEach(k => toggleIncomePanel(k, false));
+      } else {
+        toggleIncomePanel("items", forceOpen);
+      }
+    }
+
+    /* Tổng thù lao tất cả nhân viên đã duyệt trong tháng (dùng cùng cách tính với bảng thù lao) */
+    function calculateMonthWages(ym) {
+      users = loadUsers();
+      return users
+        .filter(u => u.role !== "admin" && !isShiftManager(u) && u.status === "approved")
+        .reduce((sum, u) => sum + calculateUserMonthStats(u.username, ym, u).estimatedIncome, 0);
+    }
+
+    /* THÙ LAO NHÂN VIÊN THEO THÁNG (cách tính giữ nguyên: ca sáng 75k, ca chiều 100k, cộng thêm khoản cộng/trừ của Admin) */
+    function renderAdminWagesPanel(ym) {
+      const listEl = document.getElementById("wagesList");
+      if (!listEl) return;
+      users = loadUsers();
+      const staff = users.filter(u => u.role !== "admin" && !isShiftManager(u) && u.status === "approved");
+      if (!staff.length) {
+        listEl.innerHTML = `<div class="month-item-empty">Chưa có nhân viên nào được duyệt.</div>`;
+        return;
+      }
+
+      let total = 0;
+      const rows = staff.map((u, i) => {
+        const st = calculateUserMonthStats(u.username, ym, u);
+        total += st.estimatedIncome;
+        const workText = Number.isInteger(st.workDays) ? st.workDays : st.workDays.toFixed(1);
+        const bonusText = st.bonus ? ` • cộng/trừ ${formatMoney(st.bonus)}` : "";
+        const pendingText = st.pendingCount ? ` • ${st.pendingCount} ca chờ duyệt` : "";
+        return `
+          <div class="month-item-row" style="--i:${i}">
+            <div class="month-item-top">
+              <span class="month-item-name">${escapeAttr(u.name)}</span>
+              <span class="month-item-amount">${formatMoney(st.estimatedIncome)}</span>
+            </div>
+            <div class="month-item-bottom">
+              <span class="month-item-qty">${st.approvedMorning} sáng • ${st.approvedAfternoon} chiều • ${workText} công${bonusText}${pendingText}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      listEl.innerHTML = rows + `
+        <div class="month-item-row wage-total" style="--i:${staff.length}">
+          <div class="month-item-top">
+            <span class="month-item-name">Tổng thù lao tháng ${formatMonthLabel(ym)}</span>
+            <span class="month-item-amount">${formatMoney(total)}</span>
+          </div>
+        </div>`;
+    }
+
+    /* THU CHI */
+    function setCashType(type) {
+      cashType = type === "thu" ? "thu" : "chi";
+      document.getElementById("cfTypeChi").classList.toggle("active", cashType === "chi");
+      document.getElementById("cfTypeThu").classList.toggle("active", cashType === "thu");
+    }
+
+    function lastDayOfMonthKey(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return `${ym}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+    }
+
+    function renderCashflowPanel(ym) {
+      const listEl = document.getElementById("cashList");
+      if (!listEl) return;
+
+      /* Ô ngày luôn nằm trong tháng đang xem; mặc định là ngày đang chọn trên bảng công */
+      const dateEl = document.getElementById("cfDate");
+      dateEl.min = `${ym}-01`;
+      dateEl.max = lastDayOfMonthKey(ym);
+      if (!dateEl.value || !dateEl.value.startsWith(ym + "-")) {
+        dateEl.value = selectedKey.startsWith(ym + "-") ? selectedKey : `${ym}-01`;
+      }
+
+      const { thu, chi } = calculateMonthCashflow(ym);
+      document.getElementById("cashSummary").innerHTML = `
+        <span class="cf-sum cf-sum-thu">Thu: <b>${formatMoney(thu)}</b></span>
+        <span class="cf-sum cf-sum-chi">Chi: <b>${formatMoney(chi)}</b></span>`;
+
+      const entries = cashflow
+        .filter(e => e.date.startsWith(ym + "-"))
+        .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
+
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="month-item-empty">Chưa có khoản thu chi nào trong tháng ${formatMonthLabel(ym)}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map((e, i) => `
+        <div class="month-item-row cf-row cf-row-${e.type}" style="--i:${i}">
+          <div class="month-item-top">
+            <span class="month-item-name">${escapeAttr(e.note || (e.type === "chi" ? "Chi phí" : "Thu khác"))}</span>
+            <span class="cf-amount cf-amount-${e.type}">${e.type === "chi" ? "−" : "+"} ${formatMoney(e.amount)}</span>
+          </div>
+          <div class="month-item-bottom">
+            <span class="month-item-qty">${formatShortDisplay(e.date)}</span>
+            <button type="button" class="cf-del" onclick="deleteCashEntry('${e.id}', this)">Xóa</button>
+          </div>
+        </div>`).join("");
+    }
+
+    function addCashEntry() {
       if (!isAdmin()) return;
+      const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
+      const amount = Math.round(Number(document.getElementById("cfAmount").value) || 0);
+      const note = document.getElementById("cfNote").value.trim();
+      const date = document.getElementById("cfDate").value;
+
+      if (amount <= 0) {
+        document.getElementById("cfAmount").focus();
+        return;
+      }
+      if (!date || !date.startsWith(ym + "-")) {
+        document.getElementById("cfDate").focus();
+        return;
+      }
+
+      cashflow.push({
+        id: "cf_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        date,
+        type: cashType,
+        note,
+        amount
+      });
+      saveCashflow();
+      document.getElementById("cfAmount").value = "";
+      document.getElementById("cfNote").value = "";
+      renderAdminMonthIncome();
+    }
+
+    function deleteCashEntry(id, btn) {
+      if (!isAdmin()) return;
+      /* Bấm 2 lần để xóa, vì hộp thoại confirm() có thể bị trình duyệt chặn */
+      if (btn.dataset.confirm !== "1") {
+        btn.dataset.confirm = "1";
+        btn.textContent = "Bấm lần nữa";
+        setTimeout(() => {
+          delete btn.dataset.confirm;
+          btn.textContent = "Xóa";
+        }, 3000);
+        return;
+      }
+      cashflow = cashflow.filter(e => e.id !== id);
+      saveCashflow();
+      renderAdminMonthIncome();
+    }
+
+    window.addEventListener("storage", e => {
+      if (e.key === CASHFLOW_KEY && currentUser) {
+        cashflow = loadCashflow();
+        renderAdminMonthIncome();
+      }
+    });
+
+    function renderAdminMenuPanel() {
+      if (!canManage()) return;
       menuItems = loadMenuItems();
       document.getElementById("menuCountBadge").textContent = `${menuItems.length} món`;
       const listEl = document.getElementById("adminMenuList");
@@ -1759,9 +3955,13 @@
         return;
       }
 
-      listEl.innerHTML = menuItems.map(item => `
-        <div class="menu-admin-item">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+      listEl.innerHTML = menuItems.map((item, idx) => item.id === editingMenuId ? renderMenuEditForm(item) : `
+        <div class="menu-admin-item" data-id="${item.id}">
+          <div class="menu-order-btns">
+            <button type="button" class="btn-mini" onclick="adminMoveMenuItem('${item.id}', -1)" aria-label="Chuyển món lên" ${idx === 0 || editingMenuId ? "disabled" : ""}>▲</button>
+            <button type="button" class="btn-mini" onclick="adminMoveMenuItem('${item.id}', 1)" aria-label="Chuyển món xuống" ${idx === menuItems.length - 1 || editingMenuId ? "disabled" : ""}>▼</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
             ${item.image
               ? `<img src="${item.image}" alt="${item.name}" class="food-thumb" />`
               : `<div class="food-thumb">🥖</div>`
@@ -1771,13 +3971,16 @@
               <span class="food-price">${formatMoney(item.price)}</span>
             </div>
           </div>
-          <button type="button" class="btn-mini btn-delete-user" onclick="adminDeleteMenuItem('${item.id}')">Xóa món</button>
+          <div class="menu-admin-actions">
+            <button type="button" class="btn-mini" onclick="adminStartEditMenuItem('${item.id}')">✏️ Sửa</button>
+            <button type="button" class="btn-mini btn-delete-user" onclick="adminDeleteMenuItem('${item.id}', this)">Xóa món</button>
+          </div>
         </div>
       `).join("");
     }
 
     function adminAddMenuItem() {
-      if (!isAdmin()) return;
+      if (!canManage()) return;
       const nameInput = document.getElementById("newFoodName");
       const priceInput = document.getElementById("newFoodPrice");
       const imageInput = document.getElementById("newFoodImage");
@@ -1809,56 +4012,271 @@
         imageInput.value = "";
 
         renderAdminMenuPanel();
+        playMenuAnim(menuItems[menuItems.length - 1].id, "anim-flash");
         renderAdminMonthIncome();
         renderDayDetail(selectedKey);
       };
 
       const file = imageInput.files && imageInput.files[0];
       if (file) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const canvas = document.createElement("canvas");
-            const maxSize = 240;
-            let w = img.width;
-            let h = img.height;
-            if (w > h && w > maxSize) {
-              h = Math.round((h * maxSize) / w);
-              w = maxSize;
-            } else if (h >= w && h > maxSize) {
-              w = Math.round((w * maxSize) / h);
-              h = maxSize;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            finalizeAdd(canvas.toDataURL("image/jpeg", 0.8));
-          };
-          img.onerror = function () {
-            finalizeAdd(e.target.result);
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+        readMenuImage(file, finalizeAdd);
       } else {
         finalizeAdd("");
       }
     }
 
-    function adminDeleteMenuItem(id) {
-      if (!isAdmin()) return;
+    /* Đọc ảnh từ máy và thu nhỏ (cạnh dài tối đa 240px) */
+    function readMenuImage(file, done) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxSize = 240;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSize) {
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          } else if (h >= w && h > maxSize) {
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          done(canvas.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror = function () {
+          alert("Không đọc được ảnh này. Vui lòng chọn ảnh khác.");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function escapeAttr(text) {
+      return String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderMenuEditForm(item) {
+      return `
+        <div class="menu-admin-item editing" data-id="${item.id}">
+          <div class="menu-admin-grid">
+            <input type="text" id="editFoodName" value="${escapeAttr(item.name)}" placeholder="Tên món" aria-label="Tên món" />
+            <input type="number" id="editFoodPrice" step="1000" min="0" value="${item.price}" placeholder="Thành tiền" aria-label="Thành tiền" />
+          </div>
+          <div class="menu-edit-preview">
+            ${item.image
+              ? `<img src="${item.image}" alt="" id="editFoodPreview" class="food-thumb" />`
+              : `<div id="editFoodPreview" class="food-thumb">🥖</div>`
+            }
+            <input type="file" id="editFoodImage" accept="image/*" aria-label="Chọn ảnh mới" onchange="adminPreviewEditImage(this)" />
+          </div>
+          <div class="pending-actions">
+            <button type="button" class="btn-approve" onclick="adminSaveMenuItem('${item.id}')">Lưu thay đổi</button>
+            <button type="button" class="btn-reject" onclick="adminCancelEditMenuItem()">Hủy</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function getMenuRow(id) {
+      return Array.from(document.querySelectorAll("#adminMenuList .menu-admin-item")).find(el => el.dataset.id === id);
+    }
+
+    function playMenuAnim(id, className) {
+      const row = getMenuRow(id);
+      if (!row) return;
+      row.classList.add(className);
+      row.addEventListener("animationend", () => row.classList.remove(className), { once: true });
+    }
+
+    /* Đổi chỗ món với món ngay trên (-1) hoặc ngay dưới (+1) */
+    function adminMoveMenuItem(id, delta) {
+      if (!canManage()) return;
+      menuItems = loadMenuItems();
+      const from = menuItems.findIndex(m => m.id === id);
+      const to = from + delta;
+      if (from < 0 || to < 0 || to >= menuItems.length) return;
+      [menuItems[from], menuItems[to]] = [menuItems[to], menuItems[from]];
+      const movedId = menuItems[to].id;
+      const otherId = menuItems[from].id;
+      const oldTops = {};
+      [movedId, otherId].forEach(i => {
+        const row = getMenuRow(i);
+        if (row) oldTops[i] = row.getBoundingClientRect().top;
+      });
+      saveMenuItems();
+      renderAdminMenuPanel();
+      renderDayDetail(selectedKey);
+
+      /* Hai món trượt từ vị trí cũ sang vị trí mới */
+      if (prefersReducedMotion()) return;
+      Object.keys(oldTops).forEach(i => {
+        const row = getMenuRow(i);
+        if (!row) return;
+        const dy = oldTops[i] - row.getBoundingClientRect().top;
+        const isMoved = i === movedId;
+        row.style.position = "relative";
+        row.style.zIndex = isMoved ? "2" : "1";
+        row.animate([
+          { transform: `translateY(${dy}px) scale(1)` },
+          { transform: `translateY(${dy / 2}px) scale(${isMoved ? 1.04 : 0.96})`, boxShadow: isMoved ? "0 8px 20px rgba(217, 119, 6, 0.25)" : "none" },
+          { transform: "translateY(0) scale(1)" }
+        ], { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+      });
+    }
+
+    function adminStartEditMenuItem(id) {
+      if (!canManage()) return;
+      editingMenuId = id;
+      editingImage = null;
+      renderAdminMenuPanel();
+      playMenuAnim(id, "anim-open");
+    }
+
+    function adminCancelEditMenuItem() {
+      editingMenuId = null;
+      editingImage = null;
+      renderAdminMenuPanel();
+    }
+
+    function adminPreviewEditImage(input) {
+      const file = input.files && input.files[0];
+      if (!file) {
+        editingImage = null;
+        return;
+      }
+      const targetId = editingMenuId;
+      readMenuImage(file, (data) => {
+        if (editingMenuId !== targetId) return;
+        editingImage = data;
+        const old = document.getElementById("editFoodPreview");
+        if (!old) return;
+        const img = document.createElement("img");
+        img.id = "editFoodPreview";
+        img.className = "food-thumb";
+        img.alt = "";
+        img.src = data;
+        old.replaceWith(img);
+      });
+    }
+
+    function adminSaveMenuItem(id) {
+      if (!canManage()) return;
+      menuItems = loadMenuItems();
+      const target = menuItems.find(m => m.id === id);
+      if (!target) {
+        adminCancelEditMenuItem();
+        return;
+      }
+
+      const name = document.getElementById("editFoodName").value.trim();
+      const priceRaw = document.getElementById("editFoodPrice").value.trim();
+      const price = Number(priceRaw);
+      const fileInput = document.getElementById("editFoodImage");
+
+      if (!name) {
+        alert("Vui lòng nhập tên món.");
+        return;
+      }
+      if (priceRaw === "" || isNaN(price) || price < 0) {
+        alert("Vui lòng nhập thành tiền hợp lệ.");
+        return;
+      }
+      if (menuItems.some(m => m.id !== id && m.name === name)) {
+        alert("Tên món này đã có trong thực đơn.");
+        return;
+      }
+      if (fileInput.files && fileInput.files[0] && !editingImage) {
+        alert("Ảnh đang được xử lý, vui lòng bấm Lưu lại sau giây lát.");
+        return;
+      }
+
+      const oldName = target.name;
+      target.name = name;
+      target.price = price;
+      if (editingImage) target.image = editingImage;
+
+      try {
+        saveMenuItems();
+      } catch (e) {
+        menuItems = loadMenuItems();
+        alert("Không lưu được: bộ nhớ trình duyệt đã đầy. Hãy chọn ảnh nhỏ hơn.");
+        return;
+      }
+
+      if (oldName !== name) renameSoldItem(oldName, name);
+
+      editingMenuId = null;
+      editingImage = null;
+      renderAdminMenuPanel();
+      playMenuAnim(id, "anim-flash");
+      renderAdminMonthIncome();
+      renderDayDetail(selectedKey);
+    }
+
+    /* Số lượng đã bán được lưu theo tên món, nên đổi tên phải chuyển dữ liệu cũ sang tên mới */
+    function renameSoldItem(oldName, newName) {
+      attendance = loadAttendance();
+      Object.keys(attendance).forEach(key => {
+        const day = attendance[key];
+        const fields = ["mon_ngay", "mon_sang", "mon_chieu"];
+        if (!day || !fields.some(f => day[f] && Object.prototype.hasOwnProperty.call(day[f], oldName))) return;
+        const qty = getItemDayQty(key, oldName) + getItemDayQty(key, newName);
+        fields.forEach(f => {
+          if (day[f]) {
+            delete day[f][oldName];
+            delete day[f][newName];
+          }
+        });
+        ensureDay(key);
+        attendance[key].mon_ngay[newName] = { checked: qty > 0, qty };
+      });
+      saveAttendance();
+    }
+
+    function adminDeleteMenuItem(id, btn) {
+      if (!canManage()) return;
       menuItems = loadMenuItems();
       const target = menuItems.find(m => m.id === id);
       if (!target) return;
-      if (!confirm(`Xóa món "${target.name}" khỏi danh sách?`)) return;
 
-      menuItems = menuItems.filter(m => m.id !== id);
-      saveMenuItems();
-      renderAdminMenuPanel();
-      renderAdminMonthIncome();
-      renderDayDetail(selectedKey);
+      /* Xác nhận ngay trên nút (không dùng confirm() vì một số trình duyệt / khung xem trước chặn hộp thoại) */
+      if (btn.dataset.confirm !== "1") {
+        btn.dataset.confirm = "1";
+        btn.textContent = "Bấm lần nữa để xóa";
+        setTimeout(() => {
+          delete btn.dataset.confirm;
+          btn.textContent = "Xóa món";
+        }, 4000);
+        return;
+      }
+
+      const removeItem = () => {
+        menuItems = loadMenuItems().filter(m => m.id !== id);
+        saveMenuItems();
+        renderAdminMenuPanel();
+        renderAdminMonthIncome();
+        renderDayDetail(selectedKey);
+      };
+
+      const row = getMenuRow(id);
+      if (!row || prefersReducedMotion()) {
+        removeItem();
+        return;
+      }
+      row.style.pointerEvents = "none";
+      row.animate([
+        { transform: "translateX(0)", opacity: 1 },
+        { transform: "translateX(60px)", opacity: 0 }
+      ], { duration: 260, easing: "ease-in", fill: "forwards" });
+      setTimeout(removeItem, 260);
     }
 
     function ensureDay(key) {
@@ -1899,12 +4317,15 @@
         sang: caKey === "sang" ? stateVal : cur.sang,
         chieu: caKey === "chieu" ? stateVal : cur.chieu
       };
+      /* Giữ số giờ làm; Quản lý ca vừa điểm danh thì bắt đầu từ 1 giờ */
+      const old = attendance[key].staffShifts[username] || {};
+      ["sang", "chieu"].forEach(ca => {
+        if (next[ca] === "none") return;
+        const field = "gio_" + ca;
+        if (old[field] !== undefined) next[field] = old[field];
+        else if (ca === caKey && isManagerUsername(username)) next[field] = DEFAULT_HOURS;
+      });
       attendance[key].staffShifts[username] = next;
-
-      if (username === "comau") {
-        attendance[key].sang = next.sang === "approved";
-        attendance[key].chieu = next.chieu === "approved";
-      }
     }
 
     function getDisplayNameByUsername(username) {
@@ -1912,7 +4333,7 @@
       return found ? found.name : username;
     }
 
-    function getCalendarShiftBadge(key, caKey, fallbackLabel, approvedClass) {
+    function getCalendarShiftBadge(key, caKey, fallbackLabel) {
       const rec = attendance[key] || {};
       const staffShifts = rec.staffShifts || {};
       const entries = [];
@@ -1927,15 +4348,16 @@
       });
 
       if (entries.length === 0) {
-        return `<span class="badge badge-none">${fallbackLabel}</span>`;
+        return `<span class="badge badge-${caKey}">${fallbackLabel}</span>`;
       }
 
       const fullTooltip = entries
         .map(e => `${e.name} (${e.status === "approved" ? "đã duyệt" : "chờ duyệt"})`)
         .join(", ");
 
-      const hasApproved = entries.some(e => e.status === "approved");
-      const cls = hasApproved ? approvedClass : "badge-p";
+      /* Còn ca chờ duyệt: vàng. Duyệt hết: giữ màu của ca (sáng xanh dương, chiều hồng) */
+      const shiftCls = `badge-${caKey}`;
+      const cls = entries.every(e => e.status === "approved") ? `${shiftCls} badge-done` : "badge-p";
 
       if (entries.length === 1) {
         const one = entries[0];
@@ -1954,6 +4376,8 @@
       let approvedAfternoon = 0;
       let pendingMorning = 0;
       let pendingAfternoon = 0;
+      let approvedHours = 0;
+      let pendingHours = 0;
 
       Object.keys(attendance).forEach(dateKey => {
         if (dateKey.startsWith(prefix + "-")) {
@@ -1963,12 +4387,18 @@
 
           if (st.chieu === "approved") approvedAfternoon++;
           else if (st.chieu === "pending") pendingAfternoon++;
+
+          ["sang", "chieu"].forEach(ca => {
+            if (st[ca] === "approved") approvedHours += getShiftHours(username, dateKey, ca);
+            else if (st[ca] === "pending") pendingHours += getShiftHours(username, dateKey, ca);
+          });
         }
       });
 
       const workDays = approvedMorning * 0.5 + approvedAfternoon * 0.5;
       const bonus = Number(userObj?.adminBonusIncome) || 0;
-      const estimatedIncome = approvedMorning * LUONG_SANG + approvedAfternoon * LUONG_CHIEU + bonus;
+      /* Quản lý ca không có thù lao, chỉ tính giờ làm */
+      const estimatedIncome = isShiftManager(userObj) ? 0 : approvedMorning * LUONG_SANG + approvedAfternoon * LUONG_CHIEU + bonus;
       const pendingCount = pendingMorning + pendingAfternoon;
 
       return {
@@ -1979,7 +4409,9 @@
         pendingCount,
         workDays,
         bonus,
-        estimatedIncome
+        estimatedIncome,
+        approvedHours,
+        pendingHours
       };
     }
 
@@ -1997,11 +4429,19 @@
       const formattedWorkDays = Number.isInteger(stats.workDays) ? stats.workDays : stats.workDays.toFixed(1);
       document.getElementById("myWorkDays").textContent = `${formattedWorkDays} công`;
       document.getElementById("myShiftBreakdown").textContent = `${stats.approvedMorning} sáng • ${stats.approvedAfternoon} chiều`;
-      document.getElementById("myEstimatedIncome").textContent = formatMoney(stats.estimatedIncome);
+      /* Nhân viên chỉ thấy tổng thù lao của mình, không hiển thị mức lương từng ca */
+      const myIncomeEl = document.getElementById("myEstimatedIncome");
+      const manager = isShiftManager(me);
+      if (myIncomeEl) myIncomeEl.textContent = manager ? `${stats.approvedHours} giờ` : formatMoney(stats.estimatedIncome);
+      document.getElementById("profileTitle").textContent = manager ? "Giờ làm" : "Thù lao";
+      document.getElementById("profileSecondLabel").textContent = manager ? "Số giờ làm" : "Thù lao";
+      document.getElementById("profileSecondNote").textContent = manager
+        ? `Tính theo ca đã duyệt${stats.pendingHours ? ` • ${stats.pendingHours} giờ chờ duyệt` : ""}`
+        : "Tính theo ca Admin đã duyệt";
 
       const badge = document.getElementById("profileApprovalBadge");
       if (stats.pendingCount > 0) {
-        badge.textContent = `Có ${stats.pendingCount} ca chờ Admin duyệt`;
+        badge.textContent = `Có ${stats.pendingCount} ca chờ ${manager ? "" : "Admin "}duyệt`;
         badge.style.background = "#fef3c7";
         badge.style.color = "#92400e";
       } else {
@@ -2035,6 +4475,7 @@
     }
 
     function decideUser(username, decision) {
+      if (!canManage()) return;
       users = loadUsers();
       if (decision === "rejected") {
         users = users.filter(u => u.username !== username);
@@ -2042,21 +4483,31 @@
         users = users.map(u => u.username === username ? { ...u, status: "approved" } : u);
       }
       saveUsers();
+      updatePendingBadgeOnly();
       renderPendingUsers();
-      if (isAdmin() && activeAdminSection === "staff") renderAdminStaffPanel();
+      if (canManage() && activeAdminSection === "bell") renderAdminBellPanel();
+      if (canManage() && activeAdminSection === "staff") renderAdminStaffPanel();
       renderCalendar();
       renderDayAttendanceOnly(selectedKey);
     }
 
-    function deleteUserAccount(username) {
-      if (!isAdmin()) return;
-      if (username === "admin") return;
+    function deleteUserAccount(username, btn) {
+      if (!canManage()) return;
+      if (username === "admin" || username === currentUser.username) return;
       users = loadUsers();
       const target = users.find(u => u.username === username);
       if (!target) return;
 
-      const ok = confirm(`Bạn có chắc chắn muốn xóa tài khoản "${target.name}" (@${target.username}) không?`);
-      if (!ok) return;
+      /* Xác nhận ngay trên nút vì hộp thoại confirm() có thể bị trình duyệt chặn */
+      if (btn.dataset.confirm !== "1") {
+        btn.dataset.confirm = "1";
+        btn.textContent = "Bấm lần nữa để xóa";
+        setTimeout(() => {
+          delete btn.dataset.confirm;
+          btn.textContent = "Xóa tài khoản";
+        }, 4000);
+        return;
+      }
 
       users = users.filter(u => u.username !== username);
       saveUsers();
@@ -2065,23 +4516,34 @@
         localStorage.removeItem("banhmy_session");
       }
 
+      /* Bỏ các yêu cầu điểm danh đang chờ của tài khoản vừa xóa */
+      Object.values(attendance).forEach(day => {
+        const st = day && day.staffShifts && day.staffShifts[username];
+        if (!st) return;
+        if (st.sang === "pending") st.sang = "none";
+        if (st.chieu === "pending") st.chieu = "none";
+      });
+      saveAttendance();
+
+      updatePendingBadgeOnly();
       renderPendingUsers();
+      if (activeAdminSection === "bell") renderAdminBellPanel();
       if (activeAdminSection === "staff") renderAdminStaffPanel();
       renderCalendar();
       renderDayAttendanceOnly(selectedKey);
     }
 
     function renderAdminLockPanel() {
-      if (!isAdmin()) return;
+      if (!canManage()) return;
       document.getElementById("lockSelectedDateLabel").textContent = formatDisplay(selectedKey);
       const locked = isDayLocked(selectedKey);
       const btn = document.getElementById("btnToggleDayLock");
       if (locked) {
-        btn.textContent = "Mở khóa ngày này";
-        btn.className = "btn-mini btn-unlock";
+        btn.textContent = "Mở khóa";
+        btn.className = "btn-lock-toggle btn-unlock";
       } else {
-        btn.textContent = "Khóa ngày này";
-        btn.className = "btn-mini btn-lock";
+        btn.textContent = "Khóa";
+        btn.className = "btn-lock-toggle btn-lock";
       }
 
       const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
@@ -2090,31 +4552,17 @@
     }
 
     function toggleDayLock(dateKey) {
-      if (!isAdmin()) return;
+      if (!canManage()) return;
       lockedDays[dateKey] = !lockedDays[dateKey];
       saveLockedDays();
       renderAdminLockPanel();
-      renderCalendar();
-      renderDayDetail(selectedKey);
-    }
-
-    function lockEntireMonth(shouldLock) {
-      if (!isAdmin()) return;
-      const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
-      const [year, month] = ym.split("-").map(Number);
-      const daysInMonth = new Date(year, month, 0).getDate();
-      for (let d = 1; d <= daysInMonth; d++) {
-        const key = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        lockedDays[key] = Boolean(shouldLock);
-      }
-      saveLockedDays();
-      renderAdminLockPanel();
+      renderStaffCheckinCard();
       renderCalendar();
       renderDayDetail(selectedKey);
     }
 
     function renderAdminStaffPanel() {
-      if (!isAdmin()) return;
+      if (!canManage()) return;
       users = loadUsers();
       const staffList = users.filter(u => u.role !== "admin" && u.status === "approved");
       const ym = document.getElementById("monthPicker").value || todayKey.slice(0, 7);
@@ -2129,6 +4577,12 @@
       container.innerHTML = staffList.map(stUser => {
         const dayStates = getUserDayShiftStates(stUser.username, selectedKey);
         const stats = calculateUserMonthStats(stUser.username, ym, stUser);
+        const manager = isShiftManager(stUser);
+        const isSelf = stUser.username === currentUser.username;
+        const hoursControls = !manager ? "" : [["sang", "Ca sáng"], ["chieu", "Ca chiều"]]
+          .filter(([ca]) => dayStates[ca] !== "none")
+          .map(([ca, label]) => `<div class="hours-inline"><span>Giờ ${label.toLowerCase()}:</span>${hoursStepperHtml(getShiftHours(stUser.username, selectedKey, ca), `adminStepHours('${stUser.username}', '${selectedKey}', '${ca}', `, false, label.toLowerCase())}</div>`)
+          .join("");
         const workDaysText = Number.isInteger(stats.workDays) ? stats.workDays : stats.workDays.toFixed(1);
 
         const renderShiftControl = (caKey, labelText, stateVal) => {
@@ -2164,23 +4618,25 @@
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span style="font-size:13px; font-weight:700; color:var(--primary-dark);">
-                  ${workDaysText} công • Thu nhập: ${formatMoney(stats.estimatedIncome)}
+                  ${workDaysText} công • ${manager ? `Giờ làm: ${stats.approvedHours} giờ` : `Thu nhập: ${formatMoney(stats.estimatedIncome)}`}
                 </span>
-                <button type="button" class="btn-mini btn-delete-user" onclick="deleteUserAccount('${stUser.username}')">
+                ${isSelf ? "" : `<button type="button" class="btn-mini btn-delete-user" onclick="deleteUserAccount('${stUser.username}', this)">
                   Xóa tài khoản
-                </button>
+                </button>`}
               </div>
             </div>
 
             <div style="font-size:12px; font-weight:600; margin-bottom:6px; color:var(--muted);">
-              Điểm danh ngày ${formatDisplay(selectedKey)} (Admin duyệt/chỉnh):
+              Điểm danh ngày ${formatDisplay(selectedKey)} (duyệt/chỉnh):
             </div>
             <div class="staff-shift-row">
               ${renderShiftControl("sang", "Ca sáng", dayStates.sang)}
               ${renderShiftControl("chieu", "Ca chiều", dayStates.chieu)}
             </div>
 
-            <div class="staff-income-box">
+            ${hoursControls}
+
+            ${manager ? "" : `<div class="staff-income-box">
               <div style="font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
                 <span>Cộng/trừ thu nhập: <b>${formatMoney(stUser.adminBonusIncome)}</b></span>
                 <span>Chờ duyệt: <b>${stats.pendingCount} ca</b></span>
@@ -2191,34 +4647,40 @@
                   Lưu cộng/trừ thu nhập
                 </button>
               </div>
-            </div>
+            </div>`}
           </div>
         `;
       }).join("");
     }
 
     function adminApproveShift(username, dateKey, caKey) {
-      if (!isAdmin()) return;
+      if (!canManage()) return;
       setUserDayShiftState(username, dateKey, caKey, "approved");
       saveAttendance();
+      updatePendingBadgeOnly();
       renderAdminStaffPanel();
+      if (activeAdminSection === "bell") renderAdminBellPanel();
       renderProfileCard();
+      renderStaffCheckinCard();
       renderCalendar();
       renderDayDetail(selectedKey);
     }
 
     function adminClearShift(username, dateKey, caKey) {
-      if (!isAdmin()) return;
+      if (!canManage()) return;
       setUserDayShiftState(username, dateKey, caKey, "none");
       saveAttendance();
+      updatePendingBadgeOnly();
       renderAdminStaffPanel();
+      if (activeAdminSection === "bell") renderAdminBellPanel();
       renderProfileCard();
+      renderStaffCheckinCard();
       renderCalendar();
       renderDayDetail(selectedKey);
     }
 
     function adminSaveBonus(username) {
-      if (!isAdmin()) return;
+      if (!canManage()) return;
       users = loadUsers();
       const inputEl = document.getElementById(`bonusInput_${username}`);
       const bonusVal = Number(inputEl ? inputEl.value : 0) || 0;
@@ -2244,7 +4706,9 @@
           }
           currentUser = updatedMe;
           renderProfileCard();
-          if (isAdmin()) {
+          renderStaffCheckinCard();
+          if (canManage()) {
+            if (activeAdminSection === "bell") renderAdminBellPanel();
             if (activeAdminSection === "register") renderPendingUsers();
             if (activeAdminSection === "staff") renderAdminStaffPanel();
           }
@@ -2254,21 +4718,27 @@
       }
       if (e.key === "banhmy_menu_v2" && currentUser) {
         menuItems = loadMenuItems();
-        if (isAdmin() && activeAdminSection === "menu") renderAdminMenuPanel();
+        if (canManage() && activeAdminSection === "menu") renderAdminMenuPanel();
         renderAdminMonthIncome();
         renderDayDetail(selectedKey);
       }
       if (e.key === "banhmy_attendance" && currentUser) {
         attendance = loadAttendance();
+        updatePendingBadgeOnly();
         renderProfileCard();
+        renderStaffCheckinCard();
         renderAdminMonthIncome();
-        if (isAdmin() && activeAdminSection === "staff") renderAdminStaffPanel();
+        if (canManage()) {
+          if (activeAdminSection === "bell") renderAdminBellPanel();
+          if (activeAdminSection === "staff") renderAdminStaffPanel();
+        }
         renderCalendar();
         renderDayDetail(selectedKey);
       }
       if (e.key === "banhmy_locked_days" && currentUser) {
         lockedDays = loadLockedDays();
-        if (isAdmin() && activeAdminSection === "lock") renderAdminLockPanel();
+        renderStaffCheckinCard();
+        if (canManage() && activeAdminSection === "lock") renderAdminLockPanel();
         renderCalendar();
         renderDayDetail(selectedKey);
       }
@@ -2296,12 +4766,27 @@
         const locked = isDayLocked(key);
         const cell = document.createElement("div");
         cell.className = "day-cell";
+        cell.tabIndex = 0;
+        cell.setAttribute("role", "button");
+        cell.setAttribute("aria-label", `Ngày ${formatDisplay(key)}`);
+        cell.dataset.key = key;
         if (key === todayKey) cell.classList.add("today");
         if (key === selectedKey) cell.classList.add("selected");
         if (locked) cell.classList.add("locked-day");
+        /* Nhân viên chỉ thấy xanh ở ngày của chính mình; Admin thấy ngày có nhân viên đã được duyệt */
+        const dayStaff = (attendance[key] || {}).staffShifts || {};
+        const dayShifts = canManage()
+          ? Object.values(dayStaff)
+          : [currentUser && dayStaff[currentUser.username]];
+        /* Màu ngày theo ca đã duyệt: chỉ sáng = xanh dương, chỉ chiều = hồng, đủ 2 ca = xanh lá */
+        const hasSang = dayShifts.some(st => st && st.sang === "approved");
+        const hasChieu = dayShifts.some(st => st && st.chieu === "approved");
+        if (hasSang && hasChieu) cell.classList.add("approved-day", "approved-full");
+        else if (hasSang) cell.classList.add("approved-day", "approved-sang");
+        else if (hasChieu) cell.classList.add("approved-day", "approved-chieu");
 
-        const sangBadge = getCalendarShiftBadge(key, "sang", "Sáng", "badge-s");
-        const chieuBadge = getCalendarShiftBadge(key, "chieu", "Chiều", "badge-c");
+        const sangBadge = getCalendarShiftBadge(key, "sang", "Sáng");
+        const chieuBadge = getCalendarShiftBadge(key, "chieu", "Chiều");
 
         cell.innerHTML = `
           <div style="font-weight:700; font-size:14px;">${d}${locked ? " 🔒" : ""}</div>
@@ -2310,24 +4795,88 @@
         `;
         cell.onclick = () => {
           selectedKey = key;
+
           renderCalendar();
           renderDayDetail(key);
-          openOrderDrawer();
-          if (isAdmin()) {
+          renderStaffCheckinCard();
+          if (canManage()) {
             if (activeAdminSection === "lock") renderAdminLockPanel();
             if (activeAdminSection === "staff") renderAdminStaffPanel();
+          }
+
+          /* Admin: cuộn nhẹ tới danh sách điểm danh vừa hiện ra */
+          const apCard = document.getElementById("dayApprovalCard");
+          if (canManage() && apCard && !apCard.classList.contains("hidden")) {
+            apCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
           }
         };
         grid.appendChild(cell);
       }
 
       updateOrderTabBadge(selectedKey);
+      renderDayApprovalList();
       renderProfileCard();
+      renderStaffCheckinCard();
       renderAdminMonthIncome();
-      if (isAdmin()) {
+      if (canManage()) {
+        updatePendingBadgeOnly();
+        if (activeAdminSection === "bell") renderAdminBellPanel();
         if (activeAdminSection === "lock") renderAdminLockPanel();
         if (activeAdminSection === "staff") renderAdminStaffPanel();
       }
+    }
+
+    /* DANH SÁCH ĐIỂM DANH NHỎ GỌN CỦA NGÀY ĐANG CHỌN (CHỈ ADMIN) */
+    let lastApprovalDateShown = "";
+    function renderDayApprovalList() {
+      const card = document.getElementById("dayApprovalCard");
+      if (!card) return;
+      if (!canManage()) { card.classList.add("hidden"); return; }
+
+      const staffShifts = (attendance[selectedKey] || {}).staffShifts || {};
+      const caInfo = [
+        { key: "sang", icon: "☀️", label: "Sáng" },
+        { key: "chieu", icon: "🌤️", label: "Chiều" }
+      ];
+
+      const rows = [];
+      Object.keys(staffShifts).forEach(uname => {
+        const st = staffShifts[uname];
+        if (!st || typeof st !== "object") return;
+        const name = getDisplayNameByUsername(uname);
+        caInfo.forEach(ca => {
+          const state = st[ca.key];
+          if (state !== "pending" && state !== "approved") return;
+          const isPending = state === "pending";
+          rows.push({
+            pending: isPending,
+            html: `
+              <div class="ap-chip ${isPending ? "ap-pending" : "ap-done"} ap-${ca.key}">
+                <span class="ap-name">${ca.icon} ${name} <small>${ca.label}${isManagerUsername(uname) ? ` • ${getShiftHours(uname, selectedKey, ca.key)} giờ` : ""}</small></span>
+                <button type="button" class="ap-btn ap-yes" ${isPending ? "" : "disabled"}
+                  onclick="adminApproveShift('${uname}', '${selectedKey}', '${ca.key}')">Duyệt</button>
+                <button type="button" class="ap-btn ap-no"
+                  onclick="adminClearShift('${uname}', '${selectedKey}', '${ca.key}')">Bỏ duyệt</button>
+              </div>`
+          });
+        });
+      });
+
+      /* Ngày không ai điểm danh: ẩn hẳn cho gọn */
+      if (!rows.length) {
+        card.classList.add("hidden");
+        lastApprovalDateShown = "";
+        return;
+      }
+      rows.sort((a, b) => Number(b.pending) - Number(a.pending));
+
+      /* Chỉ chạy hiệu ứng trượt khi đổi sang ngày khác, không lặp lại khi vừa bấm duyệt */
+      const animate = lastApprovalDateShown !== selectedKey || card.classList.contains("hidden");
+      lastApprovalDateShown = selectedKey;
+      card.classList.remove("hidden");
+      const listEl = document.getElementById("dayApprovalList");
+      listEl.classList.toggle("ap-animate", animate);
+      listEl.innerHTML = rows.map((r, i) => r.html.replace('class="ap-chip', `style="--i:${i}" class="ap-chip`)).join("");
     }
 
     /* GỌI MÓN: CHỈ DÙNG + / - VÀ NHẬP SỐ LƯỢNG, KHÔNG MẤT MÓN KHÁC */
@@ -2336,6 +4885,9 @@
       document.getElementById("dayDetailTitle").textContent = `Gọi món ngày ${formatDisplay(key)}`;
       updateOrderTabBadge(key);
       const body = document.getElementById("dayDetailBody");
+
+      const canEdit = isOrderEditable(key);
+      const lockAttr = canEdit ? "" : "disabled";
 
       const itemsHtml = menuItems.map((item, idx) => {
         const qtyNum = getItemDayQty(key, item.name);
@@ -2353,7 +4905,7 @@
               </div>
             </div>
             <div class="qty-controls">
-              <button type="button" class="btn-qty-step" onclick="stepDayItemQty('${key}', ${idx}, -1)">-</button>
+              <button type="button" class="btn-qty-step" onclick="stepDayItemQty('${key}', ${idx}, -1)" ${lockAttr} aria-label="Giảm số lượng ${item.name}">-</button>
               <input
                 type="number"
                 min="0"
@@ -2361,9 +4913,10 @@
                 class="qty-input"
                 value="${qtyNum > 0 ? qtyNum : ""}"
                 placeholder="0"
+                ${lockAttr}
                 oninput="onDayQtyInput('${key}', ${idx}, this.value)"
               />
-              <button type="button" class="btn-qty-step" onclick="stepDayItemQty('${key}', ${idx}, 1)">+</button>
+              <button type="button" class="btn-qty-step" onclick="stepDayItemQty('${key}', ${idx}, 1)" ${lockAttr} aria-label="Tăng số lượng ${item.name}">+</button>
             </div>
           </div>
         `;
@@ -2371,9 +4924,10 @@
 
       body.innerHTML = `
         <div class="shift-box">
-          <div style="font-weight:700; margin-bottom:6px; color:var(--primary-dark);">
+          <div style="font-weight:800; font-size:15px; margin-bottom:6px; color:var(--primary-dark);">
             Danh sách món trong ngày ${formatShortDisplay(key)}
           </div>
+          ${canEdit ? "" : `<div class="order-readonly-note">🔒 Nhân viên chỉ được gọi món trong ngày hôm nay. Ngày này chỉ để xem.</div>`}
           ${itemsHtml}
         </div>
         <div id="daySummaryContainer" class="day-summary-box"></div>
@@ -2383,7 +4937,13 @@
       renderDaySummaryOnly(key);
     }
 
+    /* Gọi món: Admin thao tác mọi ngày; nhân viên chỉ thao tác trong ngày hôm nay */
+    function isOrderEditable(key) {
+      return canManage() || key === formatKey(new Date());
+    }
+
     function persistItemQty(key, itemName, rawQty) {
+      if (!isOrderEditable(key)) return getItemDayQty(key, itemName);
       ensureDay(key);
       const cleanQty = Math.max(0, Math.floor(Number(rawQty) || 0));
       attendance[key].mon_ngay[itemName] = {
@@ -2404,6 +4964,7 @@
     }
 
     function stepDayItemQty(key, idx, delta) {
+      if (!isOrderEditable(key)) return;
       const item = menuItems[idx];
       if (!item) return;
       const curQty = getItemDayQty(key, item.name);
@@ -2415,10 +4976,84 @@
     }
 
     function onDayQtyInput(key, idx, rawVal) {
+      if (!isOrderEditable(key)) return;
       const item = menuItems[idx];
       if (!item) return;
       persistItemQty(key, item.name, rawVal);
     }
+
+    /* ===== PHÍM TẮT TRÊN MÁY TÍNH ===== */
+    function focusDay(key) {
+      const cell = document.querySelector(`.day-cell[data-key="${key}"]`);
+      if (cell) cell.focus();
+      return Boolean(cell);
+    }
+
+    document.addEventListener("keydown", function (e) {
+      /* Bỏ qua khi bộ gõ tiếng Việt đang ghép chữ hoặc đang dùng tổ hợp phím */
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const t = e.target;
+      const drawerOpen = document.getElementById("orderDrawer").classList.contains("open");
+
+      if (e.key === "Escape") {
+        if (drawerOpen) closeOrderDrawer();
+        else if (editingMenuId) adminCancelEditMenuItem();
+        else if (isCheckinDrawerOpen) toggleCheckinDrawer(false);
+        return;
+      }
+
+      if (t.classList && t.classList.contains("day-cell")) {
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (step) {
+          e.preventDefault();
+          const [y, m, d] = t.dataset.key.split("-").map(Number);
+          focusDay(formatKey(new Date(y, m - 1, d + step)));
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (e.repeat) return;
+          const key = t.dataset.key;
+          t.click(); // Enter/Space = chọn ngày
+          focusDay(key);
+        }
+        return;
+      }
+
+      if (t.id === "staffCheckinSlimBar" && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        toggleCheckinDrawer();
+        return;
+      }
+
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && t === document.body && currentUser && !drawerOpen) {
+        shiftMonthBy(e.key === "ArrowRight" ? 1 : -1);
+        return;
+      }
+
+      if (e.key !== "Enter" || e.repeat || t.tagName !== "INPUT" || t.type === "file") return;
+
+      if (["pwUser", "pwOld", "pwNew", "pwConfirm"].includes(t.id)) {
+        submitChangePassword();
+      } else if (t.id === "loginUser" || t.id === "loginPass") {
+        submitLogin();
+      } else if (["regName", "regUser", "regPass"].includes(t.id)) {
+        submitRegister();
+      } else if (t.id === "newFoodName" || t.id === "newFoodPrice") {
+        adminAddMenuItem();
+      } else if (t.id === "editFoodName" || t.id === "editFoodPrice") {
+        adminSaveMenuItem(editingMenuId);
+      } else if (t.id.startsWith("bonusInput_")) {
+        adminSaveBonus(t.id.slice("bonusInput_".length));
+      } else if (t.classList.contains("qty-input")) {
+        /* Nhảy sang ô số lượng của món tiếp theo */
+        const inputs = Array.from(document.querySelectorAll("#dayDetailBody .qty-input"));
+        const next = inputs[inputs.indexOf(t) + (e.shiftKey ? -1 : 1)];
+        if (next) {
+          next.focus();
+          next.select();
+        }
+      }
+    });
 
     // Tự động khôi phục phiên đăng nhập khi F5
     const savedSession = localStorage.getItem("banhmy_session");
@@ -2432,4 +5067,3 @@
   </script>
 </body>
 </html>
-```[cite: 11, 13, 14, 15]
