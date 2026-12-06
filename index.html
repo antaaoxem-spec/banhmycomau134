@@ -2205,6 +2205,7 @@
 </head>
 <body>
   <div class="container">
+    <div id="offlineBar" class="msg-box msg-error hidden" style="display:block;">⚠️ Đang mất kết nối. Dữ liệu chưa đồng bộ, đừng đóng trang.</div>
     <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
     <div id="authScreen" class="auth-box">
       <h1 class="brand-title">Bánh mỳ cô Mẩu</h1>
@@ -2244,7 +2245,7 @@
         </div>
         <div class="form-group">
           <label for="pwNew">Mật khẩu mới</label>
-          <input type="password" id="pwNew" placeholder="Ít nhất 4 ký tự" autocomplete="new-password" />
+          <input type="password" id="pwNew" placeholder="Ít nhất 6 ký tự" autocomplete="new-password" />
         </div>
         <div class="form-group">
           <label for="pwConfirm">Nhập lại mật khẩu mới</label>
@@ -2339,6 +2340,8 @@
           </div>
         </div>
       </div>
+
+      <button type="button" id="btnImportLegacy" class="btn btn-primary hidden" style="margin-bottom:14px;" onclick="importLegacyData()">⬆️ Chuyển dữ liệu cũ trên máy này lên mạng</button>
 
       <!-- Thù lao nhân viên (có animation lướt trái/phải đổi tháng) -->
       <div id="profileCard" class="card swipe-zone" data-swipe-month="true">
@@ -2565,6 +2568,9 @@
     <div class="drawer-body" id="dayDetailBody"></div>
   </aside>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     const DEFAULT_MENU = [
       { id: "mon_1", name: "Xiên Thịt Nướng", price: 8000, image: "" },
@@ -2575,99 +2581,195 @@
       { id: "mon_6", name: "Bánh mỳ trứng", price: 10000, image: "" }
     ];
 
+    /* ===== KẾT NỐI FIREBASE (đồng bộ giữa các máy) ===== */
+    const firebaseConfig = {
+      apiKey: "AIzaSyD6gotEEqZTkrUw-bstK8xtL_d43Tfkf3A",
+      authDomain: "maucomybanh.firebaseapp.com",
+      databaseURL: "https://maucomybanh-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "maucomybanh",
+      storageBucket: "maucomybanh.firebasestorage.app",
+      messagingSenderId: "671256109305",
+      appId: "1:671256109305:web:c200edb7cc96a1d1650228"
+    };
+    const EMAIL_DOMAIN = "@maucomybanh.firebaseapp.com";
+    const ADMIN_EMAIL = "admin" + EMAIL_DOMAIN;
+    const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+    if (!window.firebase) {
+      const box = document.getElementById("authError");
+      box.textContent = "Không tải được Firebase. Hãy kiểm tra mạng rồi tải lại trang.";
+      box.style.display = "block";
+    }
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    function emptyCloud() {
+      return { users: {}, bonus: {}, menu: null, orders: {}, shifts: {}, locked: {}, cashflow: {} };
+    }
+    let cloud = emptyCloud();
+    let myProfile = null;      // { uid, username, isAdmin, roleLabel }
+    let detachers = [];
+    let isRegistering = false;
+    let refreshTimer = null;
+    let appReady = false;
+
+    const cleanText = (t, max) => String(t || "").replace(/[<>"'&`\\]/g, "").trim().slice(0, max);
+    const cleanFoodName = t => String(t || "").replace(/[<>"`\\]/g, "").trim().slice(0, 80);
+    const encodeKey = t => encodeURIComponent(t).replace(/\./g, "%2E");
+    const decodeKey = k => { try { return decodeURIComponent(k); } catch (e) { return k; } };
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+    function cleanMenu(list) {
+      return (Array.isArray(list) ? list : []).filter(Boolean).map((m, idx) => ({
+        id: /^[\w-]+$/.test(m.id || "") ? m.id : `mon_${idx}`,
+        name: cleanFoodName(m.name),
+        price: Math.max(0, Number(m.price) || 0),
+        image: /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(m.image || "") ? m.image : ""
+      }));
+    }
+
+    function cleanShift(entry) {
+      const out = {};
+      ["sang", "chieu"].forEach(ca => {
+        const state = entry && entry[ca];
+        if (state !== "pending" && state !== "approved") return;
+        out[ca] = state;
+        if (entry["gio_" + ca] !== undefined) out["gio_" + ca] = Math.min(12, Math.max(0, Number(entry["gio_" + ca]) || 0));
+      });
+      return Object.keys(out).length ? out : null;
+    }
+
     function loadMenuItems() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem("banhmy_menu_v2") || "null");
-        if (!Array.isArray(parsed)) {
-          return JSON.parse(JSON.stringify(DEFAULT_MENU));
+      if (!cloud.menu) return JSON.parse(JSON.stringify(DEFAULT_MENU));
+      return cleanMenu(cloud.menu.items);
+    }
+
+    function loadUsers() {
+      const list = [{ name: "Quản trị viên", username: "admin", role: "admin", status: "approved", adminBonusIncome: 0 }];
+      Object.keys(cloud.users || {}).forEach(uid => {
+        const u = cloud.users[uid];
+        if (!u || !USERNAME_RE.test(u.username || "")) return;
+        list.push({
+          uid,
+          name: cleanText(u.name, 60) || u.username,
+          username: u.username,
+          role: "staff",
+          roleLabel: u.roleLabel === "Quản lý ca" ? "Quản lý ca" : "Nhân viên",
+          status: u.status === "approved" ? "approved" : "pending",
+          createdAt: cleanText(u.createdAt, 40),
+          adminBonusIncome: Number(cloud.bonus[u.username]) || 0
+        });
+      });
+      return list;
+    }
+
+    function loadAttendance() {
+      const out = {};
+      const day = key => out[key] || (out[key] = { mon_ngay: {}, staffShifts: {} });
+      Object.keys(cloud.orders || {}).filter(k => DATE_RE.test(k)).forEach(key => {
+        Object.keys(cloud.orders[key] || {}).forEach(k => {
+          const qty = Math.max(0, Math.floor(Number(cloud.orders[key][k]) || 0));
+          if (qty) day(key).mon_ngay[decodeKey(k)] = { checked: true, qty };
+        });
+      });
+      Object.keys(cloud.shifts || {}).filter(k => DATE_RE.test(k)).forEach(key => {
+        Object.keys(cloud.shifts[key] || {}).filter(u => USERNAME_RE.test(u)).forEach(uname => {
+          const entry = cleanShift(cloud.shifts[key][uname]);
+          if (entry) day(key).staffShifts[uname] = entry;
+        });
+      });
+      return out;
+    }
+
+    function loadLockedDays() {
+      const out = {};
+      Object.keys(cloud.locked || {}).forEach(k => { if (DATE_RE.test(k) && cloud.locked[k]) out[k] = true; });
+      return out;
+    }
+
+    function loadCashflow() {
+      return Object.keys(cloud.cashflow || {})
+        .map(id => ({ ...cloud.cashflow[id], id }))
+        .filter(e => /^\w+$/.test(e.id) && DATE_RE.test(e.date || "") && Number(e.amount) > 0 && (e.type === "thu" || e.type === "chi"));
+    }
+
+    /* ----- Ghi lên Firebase: chỉ gửi những chỗ thay đổi ----- */
+    function writeFailed(error) {
+      console.error(error);
+      alert("Không lưu được lên máy chủ. Có thể bạn không có quyền, ngày đã khóa, hoặc Rules chưa đúng.");
+    }
+
+    function pushUpdates(updates) {
+      if (Object.keys(updates).length) db.ref().update(updates).catch(writeFailed);
+    }
+
+    function flattenAttendance(data) {
+      const flat = {};
+      Object.keys(data).forEach(key => {
+        const d = data[key] || {};
+        Object.keys(d.mon_ngay || {}).forEach(name => {
+          const qty = Number(d.mon_ngay[name] && d.mon_ngay[name].qty) || 0;
+          if (qty > 0) flat[`orders/${key}/${encodeKey(name)}`] = qty;
+        });
+        Object.keys(d.staffShifts || {}).forEach(uname => {
+          const entry = cleanShift(d.staffShifts[uname]);
+          if (entry) flat[`shifts/${key}/${uname}`] = entry;
+        });
+      });
+      return flat;
+    }
+
+    function diffFlat(before, after) {
+      const updates = {};
+      new Set([...Object.keys(before), ...Object.keys(after)]).forEach(path => {
+        if (!same(before[path], after[path])) updates[path] = after[path] === undefined ? null : after[path];
+      });
+      return updates;
+    }
+
+    function saveAttendance() {
+      pushUpdates(diffFlat(flattenAttendance(loadAttendance()), flattenAttendance(attendance)));
+    }
+
+    function saveMenuItems() {
+      db.ref("menu").set({ updatedAt: Date.now(), items: menuItems }).catch(writeFailed);
+    }
+
+    function saveLockedDays() {
+      const flat = obj => Object.fromEntries(Object.keys(obj).filter(k => obj[k]).map(k => [`locked/${k}`, true]));
+      pushUpdates(diffFlat(flat(loadLockedDays()), flat(lockedDays)));
+    }
+
+    function saveCashflow() {
+      const flat = list => Object.fromEntries(list.map(e => [`cashflow/${e.id}`, { date: e.date, type: e.type, note: e.note || "", amount: Number(e.amount) }]));
+      pushUpdates(diffFlat(flat(loadCashflow()), flat(cashflow)));
+    }
+
+    function saveUsers() {
+      const updates = {};
+      loadUsers().filter(u => u.uid).forEach(old => {
+        const now = users.find(u => u.uid === old.uid);
+        if (!now) {
+          updates[`users/${old.uid}`] = null;
+          return;
         }
-        return parsed.map((m, idx) => ({
-          id: m.id || `mon_${idx}_${Date.now()}`,
-          name: String(m.name || "").trim(),
-          price: Number(m.price) || 0,
-          image: m.image || ""
-        }));
-      } catch (e) {
-        return JSON.parse(JSON.stringify(DEFAULT_MENU));
-      }
+        if (now.status !== old.status) updates[`users/${old.uid}/status`] = now.status;
+        if (now.adminBonusIncome !== old.adminBonusIncome) updates[`bonus/${old.username}`] = now.adminBonusIncome;
+      });
+      pushUpdates(updates);
     }
 
     let menuItems = loadMenuItems();
     let editingMenuId = null; // món đang được Admin chỉnh sửa
     let editingImage = null;  // ảnh mới đã chọn, chưa lưu
-    localStorage.setItem("banhmy_menu_v2", JSON.stringify(menuItems));
-
-    function saveMenuItems() {
-      localStorage.setItem("banhmy_menu_v2", JSON.stringify(menuItems));
-    }
 
     const LUONG_SANG = 75000;
     const LUONG_CHIEU = 100000;
 
-    const DEFAULT_USERS = [
-      {
-        name: "Quản trị viên",
-        username: "admin",
-        password: "admin123",
-        role: "admin",
-        status: "approved",
-        adminBonusIncome: 0
-      }
-    ];
-
-    function loadUsers() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem("banhmy_users") || "null");
-        if (!Array.isArray(parsed) || !parsed.length) {
-          return JSON.parse(JSON.stringify(DEFAULT_USERS));
-        }
-        return parsed.map(u => ({
-          ...u,
-          adminBonusIncome: Number(u.adminBonusIncome) || 0
-        }));
-      } catch (e) {
-        return JSON.parse(JSON.stringify(DEFAULT_USERS));
-      }
-    }
-
-    function loadAttendance() {
-      try {
-        const raw = JSON.parse(localStorage.getItem("banhmy_attendance") || "{}");
-        return raw && typeof raw === "object" ? raw : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function loadLockedDays() {
-      try {
-        const raw = JSON.parse(localStorage.getItem("banhmy_locked_days") || "{}");
-        return raw && typeof raw === "object" ? raw : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
     let users = loadUsers();
-    localStorage.setItem("banhmy_users", JSON.stringify(users));
-
     let attendance = loadAttendance();
-
-    /* Gỡ tài khoản mẫu "Cô Mẩu" đã lưu sẵn trong trình duyệt (chỉ chạy một lần) */
-    if (!localStorage.getItem("banhmy_removed_comau")) {
-      users = users.filter(u => !(u.username === "comau" && u.name === "Cô Mẩu"));
-      localStorage.setItem("banhmy_users", JSON.stringify(users));
-      Object.values(attendance).forEach(day => {
-        if (day && day.staffShifts && day.staffShifts.comau) {
-          delete day.staffShifts.comau;
-          day.sang = false;
-          day.chieu = false;
-        }
-      });
-      localStorage.setItem("banhmy_attendance", JSON.stringify(attendance));
-      localStorage.setItem("banhmy_removed_comau", "1");
-    }
-
     let lockedDays = loadLockedDays();
     let currentUser = null;
     let activeAdminSection = null; // "bell" | "menu" | "register" | "lock" | "staff" | null
@@ -2677,21 +2779,8 @@
     let lastDayClickInfo = { key: "", time: 0 };
 
     /* THU CHI: lưu các khoản thu / chi thêm của Admin (chi phí được trừ vào tổng tiền các món) */
-    const CASHFLOW_KEY = "banhmy_cashflow";
-    function loadCashflow() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(CASHFLOW_KEY) || "[]");
-        if (!Array.isArray(parsed)) return [];
-        return parsed.filter(e => e && typeof e.date === "string" && Number(e.amount) > 0 && (e.type === "thu" || e.type === "chi"));
-      } catch (err) {
-        return [];
-      }
-    }
     let cashflow = loadCashflow();
     let cashType = "chi";
-    function saveCashflow() {
-      localStorage.setItem(CASHFLOW_KEY, JSON.stringify(cashflow));
-    }
     function calculateMonthCashflow(ym) {
       let thu = 0, chi = 0;
       cashflow.forEach(e => {
@@ -2728,18 +2817,6 @@
 
     function formatMoney(num) {
       return (Number(num) || 0).toLocaleString("vi-VN") + "đ";
-    }
-
-    function saveUsers() {
-      localStorage.setItem("banhmy_users", JSON.stringify(users));
-    }
-
-    function saveAttendance() {
-      localStorage.setItem("banhmy_attendance", JSON.stringify(attendance));
-    }
-
-    function saveLockedDays() {
-      localStorage.setItem("banhmy_locked_days", JSON.stringify(lockedDays));
     }
 
     function isAdmin() {
@@ -2978,7 +3055,7 @@
 
     /* Hiệu ứng ấn nút Admin & mở/đóng card chức năng */
     function toggleAdminSection(sectionName, btnEl) {
-      if (!canManage()) return;
+      if (!canManage() || (sectionName === "register" && !isAdmin())) return;
       if (btnEl) {
         btnEl.classList.remove("tile-pressed");
         void btnEl.offsetWidth;
@@ -3042,7 +3119,7 @@
       if (!feed || feed.dataset.bellSwipeBound === "1") return;
       feed.dataset.bellSwipeBound = "1";
 
-      const order = ["all", "shift", "reg"];
+      const order = isAdmin() ? ["all", "shift", "reg"] : ["all", "shift"];
       let sx = 0;
       let sy = 0;
       let tracking = false;
@@ -3111,7 +3188,7 @@
     function renderAdminBellPanel() {
       if (!canManage()) return;
       users = loadUsers();
-      const pendingUsers = users.filter(u => u.status === "pending");
+      const pendingUsers = isAdmin() ? users.filter(u => u.status === "pending") : [];
       const pendingShifts = getPendingShiftRequests();
       const totalNotifs = pendingUsers.length + pendingShifts.length;
 
@@ -3383,106 +3460,6 @@
       if (tab === "password") document.getElementById("pwUser").value = document.getElementById("loginUser").value.trim();
     }
 
-    function submitLogin() {
-      users = loadUsers();
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value.trim();
-      const err = document.getElementById("authError");
-
-      const found = users.find(item => item.username === u && item.password === p);
-      if (!found) {
-        err.textContent = "Sai tên đăng nhập hoặc mật khẩu.";
-        err.style.display = "block";
-        return;
-      }
-
-      if (found.status !== "approved") {
-        err.textContent = "Tài khoản này đang chờ Admin phê duyệt.";
-        err.style.display = "block";
-        return;
-      }
-
-      err.style.display = "none";
-      currentUser = found;
-      localStorage.setItem("banhmy_session", found.username);
-      openApp();
-    }
-
-    function submitChangePassword() {
-      users = loadUsers();
-      const val = id => document.getElementById(id).value.trim();
-      const username = val("pwUser");
-      const oldPass = val("pwOld");
-      const newPass = val("pwNew");
-      const err = document.getElementById("authError");
-      const ok = document.getElementById("authSuccess");
-      err.style.display = "none";
-      ok.style.display = "none";
-      const fail = text => {
-        err.textContent = text;
-        err.style.display = "block";
-      };
-
-      if (!username || !oldPass || !newPass || !val("pwConfirm")) return fail("Vui lòng nhập đầy đủ các ô.");
-      const found = users.find(u => u.username === username && u.password === oldPass);
-      if (!found) return fail("Sai tên đăng nhập hoặc mật khẩu hiện tại.");
-      if (newPass.length < 4) return fail("Mật khẩu mới cần ít nhất 4 ký tự.");
-      if (newPass === oldPass) return fail("Mật khẩu mới phải khác mật khẩu hiện tại.");
-      if (newPass !== val("pwConfirm")) return fail("Hai lần nhập mật khẩu mới không khớp.");
-
-      found.password = newPass;
-      saveUsers();
-      switchAuthTab("login");
-      document.getElementById("loginUser").value = username;
-      document.getElementById("loginPass").value = "";
-      ok.textContent = "Đổi mật khẩu thành công! Hãy đăng nhập bằng mật khẩu mới.";
-      ok.style.display = "block";
-    }
-
-    function submitRegister() {
-      users = loadUsers();
-      const name = document.getElementById("regName").value.trim();
-      const username = document.getElementById("regUser").value.trim();
-      const password = document.getElementById("regPass").value.trim();
-      const roleLabel = document.getElementById("regRole").value;
-
-      const err = document.getElementById("authError");
-      const ok = document.getElementById("authSuccess");
-      err.style.display = "none";
-      ok.style.display = "none";
-
-      if (!name || !username || !password) {
-        err.textContent = "Vui lòng nhập đầy đủ Họ tên, Tên đăng nhập và Mật khẩu.";
-        err.style.display = "block";
-        return;
-      }
-
-      if (users.some(item => item.username === username)) {
-        err.textContent = "Tên đăng nhập này đã tồn tại hoặc đang chờ duyệt.";
-        err.style.display = "block";
-        return;
-      }
-
-      users.push({
-        name,
-        username,
-        password,
-        role: "staff",
-        roleLabel,
-        status: "pending",
-        adminBonusIncome: 0,
-        createdAt: new Date().toLocaleString("vi-VN")
-      });
-      saveUsers();
-
-      document.getElementById("regName").value = "";
-      document.getElementById("regUser").value = "";
-      document.getElementById("regPass").value = "";
-      ok.textContent = "Đã gửi yêu cầu đăng ký về tài khoản Admin! Vui lòng chờ Admin duyệt trước khi đăng nhập.";
-      ok.style.display = "block";
-      updatePendingBadgeOnly();
-    }
-
     function logout() {
       currentUser = null;
       activeAdminSection = null;
@@ -3490,7 +3467,9 @@
       editingImage = null;
       isCheckinDrawerOpen = false;
       toggleMonthItems(false);
-      localStorage.removeItem("banhmy_session");
+      stopSync();
+      if (auth.currentUser) auth.signOut();
+      document.getElementById("btnImportLegacy").classList.add("hidden");
       closeOrderDrawer();
       document.getElementById("orderDrawerToggle").classList.add("hidden");
       document.getElementById("appScreen").classList.add("hidden");
@@ -3531,6 +3510,9 @@
       adminIncomeCard.classList.toggle("hidden", !isAdmin());
       adminTilesBar.classList.toggle("hidden", !canManage());
       if (!canManage()) activeAdminSection = null;
+      document.getElementById("tileRegister").classList.toggle("hidden", !isAdmin());
+      document.getElementById("bellTabReg").classList.toggle("hidden", !isAdmin());
+      adminTilesBar.style.gridTemplateColumns = isAdmin() ? "" : "repeat(4, 1fr)";
       updatePendingBadgeOnly();
       syncAdminSectionsVisibility();
 
@@ -3651,7 +3633,7 @@
 
     function updatePendingBadgeOnly() {
       users = loadUsers();
-      const pendingRegCount = users.filter(u => u.status === "pending").length;
+      const pendingRegCount = isAdmin() ? users.filter(u => u.status === "pending").length : 0;
       const pendingShiftCount = getPendingShiftRequests().length;
       const totalNotifs = pendingRegCount + pendingShiftCount;
 
@@ -3937,13 +3919,6 @@
       renderAdminMonthIncome();
     }
 
-    window.addEventListener("storage", e => {
-      if (e.key === CASHFLOW_KEY && currentUser) {
-        cashflow = loadCashflow();
-        renderAdminMonthIncome();
-      }
-    });
-
     function renderAdminMenuPanel() {
       if (!canManage()) return;
       menuItems = loadMenuItems();
@@ -3985,7 +3960,7 @@
       const priceInput = document.getElementById("newFoodPrice");
       const imageInput = document.getElementById("newFoodImage");
 
-      const name = nameInput.value.trim();
+      const name = cleanFoodName(nameInput.value);
       const price = Number(priceInput.value);
 
       if (!name) {
@@ -4176,7 +4151,7 @@
         return;
       }
 
-      const name = document.getElementById("editFoodName").value.trim();
+      const name = cleanFoodName(document.getElementById("editFoodName").value);
       const priceRaw = document.getElementById("editFoodPrice").value.trim();
       const price = Number(priceRaw);
       const fileInput = document.getElementById("editFoodImage");
@@ -4475,7 +4450,7 @@
     }
 
     function decideUser(username, decision) {
-      if (!canManage()) return;
+      if (!isAdmin()) return;
       users = loadUsers();
       if (decision === "rejected") {
         users = users.filter(u => u.username !== username);
@@ -4492,7 +4467,7 @@
     }
 
     function deleteUserAccount(username, btn) {
-      if (!canManage()) return;
+      if (!isAdmin()) return;
       if (username === "admin" || username === currentUser.username) return;
       users = loadUsers();
       const target = users.find(u => u.username === username);
@@ -4511,10 +4486,6 @@
 
       users = users.filter(u => u.username !== username);
       saveUsers();
-
-      if (localStorage.getItem("banhmy_session") === username) {
-        localStorage.removeItem("banhmy_session");
-      }
 
       /* Bỏ các yêu cầu điểm danh đang chờ của tài khoản vừa xóa */
       Object.values(attendance).forEach(day => {
@@ -4620,7 +4591,7 @@
                 <span style="font-size:13px; font-weight:700; color:var(--primary-dark);">
                   ${workDaysText} công • ${manager ? `Giờ làm: ${stats.approvedHours} giờ` : `Thu nhập: ${formatMoney(stats.estimatedIncome)}`}
                 </span>
-                ${isSelf ? "" : `<button type="button" class="btn-mini btn-delete-user" onclick="deleteUserAccount('${stUser.username}', this)">
+                ${isSelf || !isAdmin() ? "" : `<button type="button" class="btn-mini btn-delete-user" onclick="deleteUserAccount('${stUser.username}', this)">
                   Xóa tài khoản
                 </button>`}
               </div>
@@ -4693,56 +4664,6 @@
       renderAdminStaffPanel();
       renderProfileCard();
     }
-
-    window.addEventListener("storage", function (e) {
-      if (e.key === "banhmy_users") {
-        users = loadUsers();
-        updatePendingBadgeOnly();
-        if (currentUser) {
-          const updatedMe = users.find(u => u.username === currentUser.username);
-          if (!updatedMe) {
-            logout();
-            return;
-          }
-          currentUser = updatedMe;
-          renderProfileCard();
-          renderStaffCheckinCard();
-          if (canManage()) {
-            if (activeAdminSection === "bell") renderAdminBellPanel();
-            if (activeAdminSection === "register") renderPendingUsers();
-            if (activeAdminSection === "staff") renderAdminStaffPanel();
-          }
-          renderCalendar();
-          renderDayAttendanceOnly(selectedKey);
-        }
-      }
-      if (e.key === "banhmy_menu_v2" && currentUser) {
-        menuItems = loadMenuItems();
-        if (canManage() && activeAdminSection === "menu") renderAdminMenuPanel();
-        renderAdminMonthIncome();
-        renderDayDetail(selectedKey);
-      }
-      if (e.key === "banhmy_attendance" && currentUser) {
-        attendance = loadAttendance();
-        updatePendingBadgeOnly();
-        renderProfileCard();
-        renderStaffCheckinCard();
-        renderAdminMonthIncome();
-        if (canManage()) {
-          if (activeAdminSection === "bell") renderAdminBellPanel();
-          if (activeAdminSection === "staff") renderAdminStaffPanel();
-        }
-        renderCalendar();
-        renderDayDetail(selectedKey);
-      }
-      if (e.key === "banhmy_locked_days" && currentUser) {
-        lockedDays = loadLockedDays();
-        renderStaffCheckinCard();
-        if (canManage() && activeAdminSection === "lock") renderAdminLockPanel();
-        renderCalendar();
-        renderDayDetail(selectedKey);
-      }
-    });
 
     function renderCalendar() {
       users = loadUsers();
@@ -4967,12 +4888,16 @@
       if (!isOrderEditable(key)) return;
       const item = menuItems[idx];
       if (!item) return;
-      const curQty = getItemDayQty(key, item.name);
-      const nextQty = persistItemQty(key, item.name, curQty + delta);
+      db.ref(`orders/${key}/${encodeKey(item.name)}`)
+        .transaction(qty => Math.max(0, (Number(qty) || 0) + delta) || null, error => { if (error) writeFailed(error); });
       const inputEl = document.getElementById(`qtyInput_${key}_${idx}`);
       if (inputEl) {
-        inputEl.value = nextQty > 0 ? String(nextQty) : "";
+        const qty = getItemDayQty(key, item.name);
+        inputEl.value = qty > 0 ? String(qty) : "";
       }
+      updateOrderTabBadge(key);
+      renderDaySummaryOnly(key);
+      renderAdminMonthIncome();
     }
 
     function onDayQtyInput(key, idx, rawVal) {
@@ -5055,15 +4980,314 @@
       }
     });
 
-    // Tự động khôi phục phiên đăng nhập khi F5
-    const savedSession = localStorage.getItem("banhmy_session");
-    if (savedSession) {
-      const found = users.find(u => u.username === savedSession && u.status === "approved");
-      if (found) {
-        currentUser = found;
-        openApp();
+    /* ===== ĐĂNG NHẬP / ĐĂNG KÝ / ĐỒNG BỘ ===== */
+    function showAuthMessage(id, text) {
+      document.getElementById("authError").style.display = "none";
+      document.getElementById("authSuccess").style.display = "none";
+      const box = document.getElementById(id);
+      box.textContent = text;
+      box.style.display = "block";
+    }
+    const showError = text => showAuthMessage("authError", text);
+    const showSuccess = text => showAuthMessage("authSuccess", text);
+
+    function authErrorText(error) {
+      const code = (error && error.code) || "";
+      if (code === "auth/network-request-failed") return "Không có mạng. Vui lòng thử lại.";
+      if (code === "auth/too-many-requests") return "Thử sai quá nhiều lần. Vui lòng đợi một lúc.";
+      if (code === "auth/operation-not-allowed") return "Chưa bật Email/Mật khẩu trong Firebase Authentication.";
+      if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email", "auth/invalid-login-credentials"].includes(code)) return "Sai tên đăng nhập hoặc mật khẩu.";
+      return "Có lỗi xảy ra: " + (code || (error && error.message) || "không rõ");
+    }
+
+    function submitLogin() {
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value.trim();
+      if (!USERNAME_RE.test(u) || !p) return showError("Sai tên đăng nhập hoặc mật khẩu.");
+      showSuccess("Đang đăng nhập...");
+      auth.signInWithEmailAndPassword(u + EMAIL_DOMAIN, p)
+        .then(() => { document.getElementById("loginPass").value = ""; })
+        .catch(e => showError(authErrorText(e)));
+    }
+
+    async function submitRegister() {
+      if (isRegistering) return;
+      const name = document.getElementById("regName").value.trim();
+      const username = document.getElementById("regUser").value.trim().toLowerCase();
+      const password = document.getElementById("regPass").value.trim();
+      const roleLabel = document.getElementById("regRole").value;
+
+      if (!name || !username || !password) return showError("Vui lòng nhập đầy đủ Họ tên, Tên đăng nhập và Mật khẩu.");
+      if (!USERNAME_RE.test(username) || username === "admin") return showError("Tên đăng nhập gồm 3-20 ký tự: chữ không dấu, số hoặc _ (không dùng 'admin').");
+      if (name.length > 60 || name !== cleanText(name, 60)) return showError("Họ tên tối đa 60 ký tự, không chứa ký tự đặc biệt.");
+      if (password.length < 6) return showError("Mật khẩu cần ít nhất 6 ký tự.");
+
+      isRegistering = true;
+      showSuccess("Đang gửi yêu cầu...");
+      const email = username + EMAIL_DOMAIN;
+      try {
+        let cred;
+        try {
+          cred = await auth.createUserWithEmailAndPassword(email, password);
+        } catch (e) {
+          if (e.code !== "auth/email-already-in-use") throw e;
+          /* Tài khoản từng bị từ chối / xóa: đúng mật khẩu cũ thì được gửi lại yêu cầu */
+          try {
+            cred = await auth.signInWithEmailAndPassword(email, password);
+          } catch (ignored) {
+            throw { code: "taken" };
+          }
+        }
+        const ref = db.ref("users/" + cred.user.uid);
+        if ((await ref.once("value")).exists()) throw { code: "taken" };
+        await ref.set({ name, username, roleLabel, status: "pending", createdAt: new Date().toLocaleString("vi-VN") });
+        await auth.signOut();
+        ["regName", "regUser", "regPass"].forEach(id => document.getElementById(id).value = "");
+        showSuccess("Đã gửi yêu cầu đăng ký về tài khoản Admin! Vui lòng chờ Admin duyệt trước khi đăng nhập.");
+      } catch (e) {
+        await auth.signOut();
+        showError(e.code === "taken" ? "Tên đăng nhập này đã tồn tại hoặc đang chờ duyệt." : authErrorText(e));
+      } finally {
+        isRegistering = false;
       }
     }
+
+    async function submitChangePassword() {
+      const val = id => document.getElementById(id).value.trim();
+      const username = val("pwUser").toLowerCase();
+      const oldPass = val("pwOld");
+      const newPass = val("pwNew");
+      if (!username || !oldPass || !newPass || !val("pwConfirm")) return showError("Vui lòng nhập đầy đủ các ô.");
+      if (newPass.length < 6) return showError("Mật khẩu mới cần ít nhất 6 ký tự.");
+      if (newPass === oldPass) return showError("Mật khẩu mới phải khác mật khẩu hiện tại.");
+      if (newPass !== val("pwConfirm")) return showError("Hai lần nhập mật khẩu mới không khớp.");
+
+      isRegistering = true;
+      try {
+        const cred = await auth.signInWithEmailAndPassword(username + EMAIL_DOMAIN, oldPass);
+        await cred.user.updatePassword(newPass);
+        await auth.signOut();
+        switchAuthTab("login");
+        document.getElementById("loginUser").value = username;
+        showSuccess("Đổi mật khẩu thành công! Hãy đăng nhập bằng mật khẩu mới.");
+      } catch (e) {
+        await auth.signOut();
+        showError(authErrorText(e));
+      } finally {
+        isRegistering = false;
+      }
+    }
+
+    function stopSync() {
+      detachers.forEach(off => off());
+      detachers = [];
+      clearTimeout(refreshTimer);
+      cloud = emptyCloud();
+      myProfile = null;
+      appReady = false;
+      users = loadUsers();
+      attendance = {};
+      lockedDays = {};
+      cashflow = [];
+      menuItems = loadMenuItems();
+    }
+
+    function startSync() {
+      const paths = [["users", "users"], ["menu", "menu"], ["orders", "orders"], ["shifts", "shifts"], ["locked", "locked"]];
+      const manages = myProfile.isAdmin || myProfile.roleLabel === "Quản lý ca";
+      paths.push(manages ? ["bonus", "bonus"] : ["bonus/" + myProfile.username, "myBonus"]);
+      if (myProfile.isAdmin) paths.push(["cashflow", "cashflow"]);
+      const waiting = new Set(paths.map(p => p[1]));
+
+      paths.forEach(([path, key]) => {
+        const ref = db.ref(path);
+        const handler = ref.on("value", snap => {
+          if (!myProfile) return;
+          const value = snap.val();
+          if (key === "myBonus") cloud.bonus = { [myProfile.username]: value || 0 };
+          else cloud[key] = key === "menu" ? value : (value || {});
+          users = loadUsers();
+          attendance = loadAttendance();
+          lockedDays = loadLockedDays();
+          cashflow = loadCashflow();
+          waiting.delete(key);
+          if (!waiting.size) scheduleRefresh();
+        }, error => {
+          console.error(error);
+          logout();
+          showError("Không đọc được dữ liệu. Tài khoản có thể đã bị xóa, hoặc Rules trên Firebase chưa đúng.");
+        });
+        detachers.push(() => ref.off("value", handler));
+      });
+
+      /* Bị xóa hoặc đổi quyền khi đang dùng */
+      if (!myProfile.isAdmin) {
+        const meRef = db.ref("users/" + myProfile.uid);
+        const meHandler = meRef.on("value", snap => {
+          const me = snap.val();
+          if (!me || me.status !== "approved") logout();
+          else if (myProfile && me.roleLabel !== myProfile.roleLabel) location.reload();
+        });
+        detachers.push(() => meRef.off("value", meHandler));
+      }
+    }
+
+    function scheduleRefresh() {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(refreshScreen, 30);
+    }
+
+    function refreshScreen() {
+      if (!myProfile) return;
+      const me = users.find(u => u.username === myProfile.username);
+      if (!me) return;
+      currentUser = me;
+      if (!appReady) {
+        appReady = true;
+        document.getElementById("authError").style.display = "none";
+        document.getElementById("authSuccess").style.display = "none";
+        openApp();
+        updateImportButton();
+        return;
+      }
+
+      /* Giữ nguyên ô đang gõ dở khi có dữ liệu mới từ máy khác */
+      const active = document.activeElement;
+      const keepId = active && active.tagName === "INPUT" && active.id.startsWith("bonusInput_") ? active.id : "";
+      const keepValue = keepId ? active.value : "";
+      const typingQty = active && active.classList && active.classList.contains("qty-input");
+
+      menuItems = loadMenuItems();
+      updatePendingBadgeOnly();
+      renderCalendar();
+      if (activeAdminSection === "register") renderPendingUsers();
+      if (activeAdminSection === "menu" && !editingMenuId) renderAdminMenuPanel();
+      if (typingQty) {
+        document.querySelectorAll("#dayDetailBody .qty-input").forEach((input, idx) => {
+          if (input === active || !menuItems[idx]) return;
+          const qty = getItemDayQty(selectedKey, menuItems[idx].name);
+          input.value = qty > 0 ? String(qty) : "";
+        });
+        renderDaySummaryOnly(selectedKey);
+      } else {
+        renderDayDetail(selectedKey);
+      }
+      if (keepId && document.getElementById(keepId)) {
+        const input = document.getElementById(keepId);
+        input.value = keepValue;
+        input.focus();
+      }
+    }
+
+    auth.onAuthStateChanged(async user => {
+      if (isRegistering) return;
+      if (!user) {
+        if (myProfile) logout();
+        return;
+      }
+      try {
+        let profile;
+        if (user.email === ADMIN_EMAIL) {
+          profile = { uid: user.uid, username: "admin", isAdmin: true };
+        } else {
+          const me = (await db.ref("users/" + user.uid).once("value")).val();
+          if (!me || me.status !== "approved") {
+            await auth.signOut();
+            showError(me ? "Tài khoản này đang chờ Admin phê duyệt." : "Tài khoản này đã bị từ chối hoặc xóa. Bạn có thể đăng ký lại bằng đúng mật khẩu cũ.");
+            return;
+          }
+          profile = { uid: user.uid, username: me.username, roleLabel: me.roleLabel, isAdmin: false };
+        }
+        stopSync();
+        myProfile = profile;
+        startSync();
+      } catch (e) {
+        console.error(e);
+        await auth.signOut();
+        showError("Không kết nối được dữ liệu. Hãy kiểm tra Rules trên Firebase.");
+      }
+    });
+
+    /* ===== CHUYỂN DỮ LIỆU CŨ (đang nằm trong trình duyệt này) LÊN MẠNG ===== */
+    function readLegacy(key) {
+      try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+    }
+
+    function legacyUsername(name) {
+      return String(name).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+        .toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20);
+    }
+
+    function updateImportButton() {
+      const old = readLegacy("banhmy_attendance");
+      const hasOld = (old && Object.keys(old).length) || readLegacy("banhmy_menu_v2") || (readLegacy("banhmy_cashflow") || []).length;
+      const show = Boolean(myProfile && myProfile.isAdmin && hasOld && !localStorage.getItem("banhmy_imported"));
+      document.getElementById("btnImportLegacy").classList.toggle("hidden", !show);
+    }
+
+    async function importLegacyData() {
+      if (!isAdmin()) return;
+      const btn = document.getElementById("btnImportLegacy");
+      btn.disabled = true;
+      const updates = {};
+      const names = new Set();
+      const current = flattenAttendance(loadAttendance());
+      const old = readLegacy("banhmy_attendance") || {};
+      Object.keys(old).filter(k => DATE_RE.test(k)).forEach(key => {
+        const d = old[key] || {};
+        const foods = new Set(["mon_ngay", "mon_sang", "mon_chieu"].flatMap(f => Object.keys(d[f] || {})));
+        foods.forEach(food => {
+          let qty = 0;
+          const main = d.mon_ngay && d.mon_ngay[food];
+          if (main !== undefined) qty = Number(typeof main === "number" ? main : main && main.qty) || 0;
+          else ["mon_sang", "mon_chieu"].forEach(f => { const e = d[f] && d[f][food]; if (e && e.checked) qty += Number(e.qty) || 0; });
+          const path = `orders/${key}/${encodeKey(cleanFoodName(food))}`;
+          if (qty > 0 && current[path] === undefined) updates[path] = Math.floor(qty);
+        });
+        Object.keys(d.staffShifts || {}).forEach(oldName => {
+          const uname = legacyUsername(oldName);
+          const entry = cleanShift(d.staffShifts[oldName]);
+          const path = `shifts/${key}/${uname}`;
+          if (USERNAME_RE.test(uname) && uname !== "admin" && entry && current[path] === undefined) {
+            updates[path] = entry;
+            names.add(uname);
+          }
+        });
+      });
+      (readLegacy("banhmy_users") || []).forEach(u => {
+        const uname = legacyUsername(u && u.username || "");
+        if (!u || u.role === "admin" || !USERNAME_RE.test(uname)) return;
+        names.add(uname);
+        if (Number(u.adminBonusIncome) && cloud.bonus[uname] === undefined) updates[`bonus/${uname}`] = Number(u.adminBonusIncome);
+      });
+      const locked = readLegacy("banhmy_locked_days") || {};
+      Object.keys(locked).forEach(k => { if (DATE_RE.test(k) && locked[k]) updates[`locked/${k}`] = true; });
+      (readLegacy("banhmy_cashflow") || []).forEach(e => {
+        if (e && /^\w+$/.test(e.id || "") && DATE_RE.test(e.date || "") && Number(e.amount) > 0 && (e.type === "thu" || e.type === "chi") && !cloud.cashflow[e.id]) {
+          updates[`cashflow/${e.id}`] = { date: e.date, type: e.type, note: String(e.note || "").slice(0, 60), amount: Number(e.amount) };
+        }
+      });
+      const oldMenu = readLegacy("banhmy_menu_v2");
+      if (Array.isArray(oldMenu) && !cloud.menu) updates.menu = { updatedAt: Date.now(), items: cleanMenu(oldMenu) };
+
+      try {
+        if (Object.keys(updates).length) await db.ref().update(updates);
+        localStorage.setItem("banhmy_imported", "1");
+        updateImportButton();
+        alert("Đã chuyển dữ liệu cũ lên mạng." + (names.size ? "\n\nNhân viên cần đăng ký lại ĐÚNG tên đăng nhập sau để nhận lại công:\n" + [...names].join(", ") : ""));
+      } catch (e) {
+        writeFailed(e);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    db.ref(".info/connected").on("value", snap => {
+      const bar = document.getElementById("offlineBar");
+      clearTimeout(bar.timer);
+      if (snap.val()) bar.classList.add("hidden");
+      else bar.timer = setTimeout(() => bar.classList.remove("hidden"), 4000);
+    });
   </script>
 </body>
 </html>
